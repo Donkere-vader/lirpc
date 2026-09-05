@@ -17,19 +17,27 @@ use quote::{format_ident, quote};
 pub struct RustCodeGen;
 
 impl CodeGen for RustCodeGen {
-    fn generate_package(spec: &ApiSpec) -> BTreeMap<String, String> {
+    fn generate_package(
+        spec: &ApiSpec,
+        lirpc_source_overide: Option<&str>,
+    ) -> BTreeMap<String, String> {
         BTreeMap::from([
-            ("Cargo.toml".to_string(), Self::generate_cargo_toml(spec)),
+            (
+                "Cargo.toml".to_string(),
+                Self::generate_cargo_toml(spec, lirpc_source_overide),
+            ),
             ("src/lib.rs".to_string(), Self::generate_rust_code(spec)),
         ])
     }
 }
 
 impl RustCodeGen {
-    fn generate_cargo_toml(spec: &ApiSpec) -> String {
+    fn generate_cargo_toml(spec: &ApiSpec, lirpc_source_override: Option<&str>) -> String {
         format!(
-            "[package]\nname = \"{}\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {{ git = \"ssh://git@codeberg.org/donkere-vader/lirpc\" }}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
-            spec.name, spec.version,
+            "[package]\nname = \"{}\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
+            spec.name,
+            spec.version,
+            lirpc_source_override.unwrap_or("{ version = \"0.1.0\" }")
         )
     }
 

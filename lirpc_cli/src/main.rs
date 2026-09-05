@@ -29,6 +29,8 @@ enum Command {
         /// Overwrite the output folder without asking for confirmation.
         #[arg(long)]
         overwrite: bool,
+        #[arg(long)]
+        lirpc_source_override: Option<String>,
     },
 }
 
@@ -76,7 +78,14 @@ fn main() -> ExitCode {
             api_spec_path,
             output_folder,
             overwrite,
-        } => match run_codegen(language, &api_spec_path, &output_folder, overwrite) {
+            lirpc_source_override,
+        } => match run_codegen(
+            language,
+            &api_spec_path,
+            &output_folder,
+            overwrite,
+            lirpc_source_override.as_deref(),
+        ) {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => {
                 println!("Aborted.");
@@ -96,6 +105,7 @@ fn run_codegen(
     api_spec_path: &Path,
     output_folder: &Path,
     overwrite: bool,
+    lirpc_source_override: Option<&str>,
 ) -> Result<bool, CliError> {
     let spec_json = fs::read_to_string(api_spec_path).map_err(|source| CliError::ReadApiSpec {
         path: api_spec_path.to_path_buf(),
@@ -119,7 +129,7 @@ fn run_codegen(
     }
 
     let package = match language {
-        Language::Rust => RustCodeGen::generate_package(&spec),
+        Language::Rust => RustCodeGen::generate_package(&spec, lirpc_source_override),
     };
 
     for (relative_path, contents) in package {

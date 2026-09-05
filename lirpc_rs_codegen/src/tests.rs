@@ -17,7 +17,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-lirpc_rs_client = { git = "ssh://git@codeberg.org/donkere-vader/lirpc" }
+lirpc_rs_client = { version = "0.1.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 "#;
 
@@ -35,7 +35,7 @@ fn test_empty_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec);
+    let mut package = RustCodeGen::generate_package(&spec, None);
 
     let cargo_toml = package.remove("Cargo.toml").unwrap();
     let lib_rs = package.remove("src/lib.rs").unwrap();
@@ -51,7 +51,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-lirpc_rs_client = { git = "ssh://git@codeberg.org/donkere-vader/lirpc" }
+lirpc_rs_client = { version = "0.1.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 "#;
 
@@ -116,7 +116,7 @@ fn test_greeter_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec);
+    let mut package = RustCodeGen::generate_package(&spec, None);
 
     let cargo_toml = package.remove("Cargo.toml").unwrap();
     let lib_rs = package.remove("src/lib.rs").unwrap();
@@ -233,7 +233,7 @@ fn test_auth_like_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec);
+    let mut package = RustCodeGen::generate_package(&spec, None);
 
     let lib_rs = package.remove("src/lib.rs").unwrap();
 
