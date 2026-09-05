@@ -1,22 +1,21 @@
 # LiRPC
 
-LiRPC is a lightweight, strictly typed RPC framework for Rust Servers and Clients written in any[^1] language over WebSockets. It provides a simple way to define typed request/response contracts and wire up handlers with minimal boilerplate. The companion `lirpc_macros` crate generates contract artifacts at build time for tooling and codegen.
+LiRPC is a lightweight, strictly typed RPC framework for Rust Servers and Clients written in any[^1] language over WebSockets or TCP. It provides a simple way to define typed request/response contracts and wire up handlers with minimal boilerplate. The companion `lirpc_macros` crate generates contract artifacts at build time for tooling and codegen.
 
-[^1]: Currently no official client support exists yet, as codegen is not yet implemented.
+[^1]: In theory clients can be written in any language that support either TCP or websockets. Official client implementations exist for TypeScript and Rust.
 
 ## Features
 
 - Typed RPC handlers with ergonomic extractors (`Message<T>`, `Output<T>`, `OutputStream<T>`, `State<S>`, `ConnectionState<C>`). (Should feel very familiar to people that have used [tokio's axum](https://github.com/tokio-rs/axum) before).
-- WebSocket server with concurrent request handling
+- WebSocket _and_ TCP server with concurrent request handling
 - Optional global app state and per-connection state
-- Build-time contract generation via `#[lirpc_type]` and `#[lirpc_method]` macros
-- Simple wire format: JSON headers + JSON payload. Ideally also with support for binary formats in the future to safe on bandwidth and serialization time.
+- Simple wire format: JSON headers + JSON payload
 
 ## Quick Start
 
 Define a request/response type and a handler, then register it on the server:
 
-```rust
+```rust,no_run
 /// similar to lirpc/examples/greeter.rs
 use std::{env, str::FromStr};
 
@@ -25,6 +24,7 @@ use lirpc_macros::LiRpcType;
 use serde::{Deserialize, Serialize};
 use tracing::{Level, info};
 use tracing_subscriber::FmtSubscriber;
+use tokio::fs;
 
 #[derive(LiRpcType, Serialize, Deserialize)]
 struct GreetingRequest {
@@ -84,7 +84,7 @@ lirpc codegen rust api_spec.json greeter
 
 Then on the client side we can simply do the following:
 
-```rust
+```rust,ignore
 /// Similar to client_examples/greeter/greeter_client/src/main.rs
 use greeter::{GreetingRequest, greet};
 use lirpc_rs_client::Client;

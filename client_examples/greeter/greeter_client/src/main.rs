@@ -8,11 +8,11 @@ async fn main() {
     let response = greet(
         &mut client,
         GreetingRequest {
-            name: "Cas".to_string(),
+            names: vec!["Cas".to_string(), "Robbert".to_string()],
         },
     )
     .await
     .unwrap();
 
-    println!("Server said: {}", response.msg);
+    println!("Server said: {:?}", response);
 }

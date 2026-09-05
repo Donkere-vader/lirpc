@@ -2,6 +2,9 @@
 name = "lirpc_cli"
 version = "0.1.0"
 edition = "2024"
+license-file = "../LICENSE"
+homepage = "https://codeberg.org/donkere-vader/lirpc"
+repository = "https://codeberg.org/donkere-vader/lirpc"
 
 [dependencies]
 lirpc_rs_codegen = { path = "../lirpc_rs_codegen" }

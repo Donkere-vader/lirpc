@@ -2,6 +2,10 @@
 name = "lirpc"
 version = "0.1.0"
 edition = "2024"
+license-file = "../LICENSE"
+description = "A cross-language typed RPC framework"
+homepage = "https://codeberg.org/donkere-vader/lirpc"
+repository = "https://codeberg.org/donkere-vader/lirpc"
 
 [lib]
 name = "lirpc"

@@ -9,7 +9,7 @@ use tracing_subscriber::FmtSubscriber;
 
 #[derive(LiRpcType, Serialize, Deserialize)]
 struct GreetingRequest {
-    name: String,
+    names: Vec<String>,
 }
 
 #[derive(LiRpcType, Serialize, Deserialize)]
@@ -19,7 +19,7 @@ struct GreetingResponse {
 
 async fn greet(Message(msg): Message<GreetingRequest>) -> GreetingResponse {
     GreetingResponse {
-        msg: format!("Hello {}!", msg.name),
+        msg: format!("Hello {}!", msg.names.join(" ")),
     }
 }
 

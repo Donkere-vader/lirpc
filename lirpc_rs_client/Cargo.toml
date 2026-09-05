@@ -2,6 +2,10 @@
 name = "lirpc_rs_client"
 version = "0.1.0"
 edition = "2024"
+license-file = "../LICENSE"
+homepage = "https://codeberg.org/donkere-vader/lirpc"
+repository = "https://codeberg.org/donkere-vader/lirpc"
+description = "The client library for automatically generated LiRPC client crates"
 
 [dependencies]
 futures = "0.3.32"
