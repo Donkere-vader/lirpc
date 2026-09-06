@@ -10,5 +10,5 @@ description = "A CLI for the LiRPC framework, for codegen and other useful utili
 [dependencies]
 lirpc_rs_codegen = { path = "../lirpc_rs_codegen", version = "0.1.0" }
 clap = { version = "4.6.2", features = ["derive"] }
-lirpc = { version = "0.1.0", path = "../lirpc" }
+lirpc = { version = "0.2.0-rc0", path = "../lirpc" }
 thiserror = "2.0.18"
