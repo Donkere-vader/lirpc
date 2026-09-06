@@ -12,7 +12,7 @@ use lirpc::{
 use crate::RustCodeGen;
 
 const EMPTY_CARGO_TOML: &str = r#"[package]
-name = "my-app"
+name = "my-app-lib"
 version = "0.1.0"
 edition = "2024"
 
@@ -46,7 +46,7 @@ fn test_empty_api_spec() {
 }
 
 const GREETER_CARGO_TOML: &str = r#"[package]
-name = "greeter"
+name = "greeter-lib"
 version = "0.1.0"
 edition = "2024"
 

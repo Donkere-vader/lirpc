@@ -34,7 +34,7 @@ impl CodeGen for RustCodeGen {
 impl RustCodeGen {
     fn generate_cargo_toml(spec: &ApiSpec, lirpc_source_override: Option<&str>) -> String {
         format!(
-            "[package]\nname = \"{}\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
+            "[package]\nname = \"{}-lib\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
             spec.name,
             spec.version,
             lirpc_source_override.unwrap_or("{ version = \"0.1.0\" }")

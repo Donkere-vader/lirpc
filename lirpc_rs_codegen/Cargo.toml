@@ -1,6 +1,6 @@
 [package]
 name = "lirpc_rs_codegen"
-version = "0.1.0"
+version = "0.2.0-rc0"
 edition = "2024"
 license-file = "../LICENSE"
 homepage = "https://codeberg.org/donkere-vader/lirpc"
