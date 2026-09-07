@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use lirpc::{
     api_spec::{ApiSpec, LiRpcMethodSpec},
-    codegen::CodeGen,
+    codegen::{CodeGen, RustCodeGenOptions},
     translatable::Type,
     type_definition::{
         EnumDefinition, EnumVariant, StructDefinition, StructFields, TypeDefinition,
@@ -35,7 +35,13 @@ fn test_empty_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec, None);
+    let mut package = RustCodeGen::generate_package(
+        &spec,
+        RustCodeGenOptions {
+            lirpc_rs_client_source_override: None,
+            crate_name: Some("my-app-lib".to_string()),
+        },
+    );
 
     let cargo_toml = package.remove("Cargo.toml").unwrap();
     let lib_rs = package.remove("src/lib.rs").unwrap();
@@ -46,7 +52,7 @@ fn test_empty_api_spec() {
 }
 
 const GREETER_CARGO_TOML: &str = r#"[package]
-name = "greeter-lib"
+name = "greeter"
 version = "0.1.0"
 edition = "2024"
 
@@ -116,7 +122,13 @@ fn test_greeter_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec, None);
+    let mut package = RustCodeGen::generate_package(
+        &spec,
+        RustCodeGenOptions {
+            lirpc_rs_client_source_override: None,
+            crate_name: None,
+        },
+    );
 
     let cargo_toml = package.remove("Cargo.toml").unwrap();
     let lib_rs = package.remove("src/lib.rs").unwrap();
@@ -233,7 +245,13 @@ fn test_auth_like_api_spec() {
     )
     .unwrap();
 
-    let mut package = RustCodeGen::generate_package(&spec, None);
+    let mut package = RustCodeGen::generate_package(
+        &spec,
+        RustCodeGenOptions {
+            lirpc_rs_client_source_override: None,
+            crate_name: None,
+        },
+    );
 
     let lib_rs = package.remove("src/lib.rs").unwrap();
 

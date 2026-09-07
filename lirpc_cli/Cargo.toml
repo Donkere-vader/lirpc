@@ -1,14 +1,19 @@
 [package]
 name = "lirpc_cli"
-version = "0.2.0-rc0"
+version = "0.2.0-rc1"
 edition = "2024"
 license-file = "../LICENSE"
 homepage = "https://codeberg.org/donkere-vader/lirpc"
 repository = "https://codeberg.org/donkere-vader/lirpc"
 description = "A CLI for the LiRPC framework, for codegen and other useful utilities"
 
+[[bin]]
+name = "lirpc"
+path = "src/main.rs"
+
 [dependencies]
-lirpc_rs_codegen = { path = "../lirpc_rs_codegen", version = "0.2.0-rc0" }
+lirpc_rs_codegen = { path = "../lirpc_rs_codegen", version = "0.2.0-rc1" }
 clap = { version = "4.6.2", features = ["derive"] }
 lirpc = { version = "0.2.0-rc0", path = "../lirpc" }
 thiserror = "2.0.18"
+tabled = "0.22.0"

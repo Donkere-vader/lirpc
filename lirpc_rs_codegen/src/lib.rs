@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use lirpc::{
     api_spec::{ApiSpec, LiRpcMethodSpec},
-    codegen::CodeGen,
+    codegen::{CodeGen, RustCodeGenOptions},
     translatable::Type,
     type_definition::{
         EnumDefinition, EnumVariantFields, StructDefinition, StructFields, TypeDefinition,
@@ -16,15 +16,12 @@ use quote::{format_ident, quote};
 
 pub struct RustCodeGen;
 
-impl CodeGen for RustCodeGen {
-    fn generate_package(
-        spec: &ApiSpec,
-        lirpc_source_overide: Option<&str>,
-    ) -> BTreeMap<String, String> {
+impl CodeGen<RustCodeGenOptions> for RustCodeGen {
+    fn generate_package(spec: &ApiSpec, options: RustCodeGenOptions) -> BTreeMap<String, String> {
         BTreeMap::from([
             (
                 "Cargo.toml".to_string(),
-                Self::generate_cargo_toml(spec, lirpc_source_overide),
+                Self::generate_cargo_toml(spec, &options),
             ),
             ("src/lib.rs".to_string(), Self::generate_rust_code(spec)),
         ])
@@ -32,12 +29,15 @@ impl CodeGen for RustCodeGen {
 }
 
 impl RustCodeGen {
-    fn generate_cargo_toml(spec: &ApiSpec, lirpc_source_override: Option<&str>) -> String {
+    fn generate_cargo_toml(spec: &ApiSpec, options: &RustCodeGenOptions) -> String {
         format!(
-            "[package]\nname = \"{}-lib\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
-            spec.name,
+            "[package]\nname = \"{}\"\nversion = \"{}\"\nedition = \"2024\"\n\n[dependencies]\nlirpc_rs_client = {}\nserde = {{ version = \"1.0.228\", features = [\"derive\"] }}\n",
+            options.crate_name.as_deref().unwrap_or(&spec.name),
             spec.version,
-            lirpc_source_override.unwrap_or("{ version = \"0.1.0\" }")
+            options
+                .lirpc_rs_client_source_override
+                .as_deref()
+                .unwrap_or("{ version = \"0.1.0\" }")
         )
     }
 

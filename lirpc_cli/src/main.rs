@@ -1,13 +1,20 @@
 use std::{
     fs,
-    io::{self, Write},
+    io::{self, Read, Write},
     path::{Path, PathBuf},
     process::ExitCode,
 };
 
 use clap::{Parser, Subcommand, ValueEnum};
-use lirpc::{api_spec::ApiSpec, codegen::CodeGen};
+use lirpc::{
+    api_spec::ApiSpec,
+    codegen::{CodeGen, CodeGenOptionHelp, CodeGenOptions, RustCodeGenOptions},
+};
 use lirpc_rs_codegen::RustCodeGen;
+use tabled::{
+    Table, Tabled,
+    settings::{Panel, Style, Width, object::Rows},
+};
 
 #[derive(Parser)]
 #[command(name = "lirpc", version, about)]
@@ -29,9 +36,10 @@ enum Command {
         /// Overwrite the output folder without asking for confirmation.
         #[arg(long)]
         overwrite: bool,
-        #[arg(long)]
-        lirpc_source_override: Option<String>,
+        #[arg(long, short)]
+        option: Vec<String>,
     },
+    CodegenOptions,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -78,14 +86,8 @@ fn main() -> ExitCode {
             api_spec_path,
             output_folder,
             overwrite,
-            lirpc_source_override,
-        } => match run_codegen(
-            language,
-            &api_spec_path,
-            &output_folder,
-            overwrite,
-            lirpc_source_override.as_deref(),
-        ) {
+            option,
+        } => match run_codegen(language, &api_spec_path, &output_folder, overwrite, option) {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => {
                 println!("Aborted.");
@@ -96,6 +98,10 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        Command::CodegenOptions => {
+            show_codegen_options();
+            ExitCode::SUCCESS
+        }
     }
 }
 
@@ -105,7 +111,7 @@ fn run_codegen(
     api_spec_path: &Path,
     output_folder: &Path,
     overwrite: bool,
-    lirpc_source_override: Option<&str>,
+    option: Vec<String>,
 ) -> Result<bool, CliError> {
     let spec_json = fs::read_to_string(api_spec_path).map_err(|source| CliError::ReadApiSpec {
         path: api_spec_path.to_path_buf(),
@@ -129,7 +135,9 @@ fn run_codegen(
     }
 
     let package = match language {
-        Language::Rust => RustCodeGen::generate_package(&spec, lirpc_source_override),
+        Language::Rust => {
+            RustCodeGen::generate_package(&spec, RustCodeGenOptions::from_options(option))
+        }
     };
 
     for (relative_path, contents) in package {
@@ -156,6 +164,44 @@ fn run_codegen(
     Ok(true)
 }
 
+#[derive(Debug, Clone, Tabled)]
+struct TabledCodeGenOptionHelp {
+    key: &'static str,
+    #[tabled(rename = "value type")]
+    value_type: &'static str,
+    #[tabled(rename = "help text")]
+    help_text: &'static str,
+}
+
+impl From<CodeGenOptionHelp> for TabledCodeGenOptionHelp {
+    fn from(value: CodeGenOptionHelp) -> Self {
+        Self {
+            key: value.key,
+            value_type: value.value_type,
+            help_text: value.help_text,
+        }
+    }
+}
+
+fn show_codegen_options() {
+    println!("An overview of the language specific options with code generation");
+
+    let rust_options = RustCodeGenOptions::help()
+        .into_iter()
+        .map(TabledCodeGenOptionHelp::from)
+        .collect::<Vec<_>>();
+
+    let ts_options = Vec::new(); // TODO
+
+    for (lang, options) in [("Rust", rust_options), ("TypeScript", ts_options)] {
+        // TODO
+        let mut table = Table::new(options);
+        table.modify(Rows::new(1..), Width::wrap(50).keep_words(true));
+
+        println!("{}", table.with(Style::blank()).with(Panel::header(lang)));
+    }
+}
+
 fn confirm_overwrite(path: &Path) -> Result<bool, CliError> {
     print!(
         "Output folder '{}' already exists. Overwrite? [y/N] ",
@@ -163,10 +209,10 @@ fn confirm_overwrite(path: &Path) -> Result<bool, CliError> {
     );
     io::stdout().flush().map_err(CliError::ReadConfirmation)?;
 
-    let mut input = String::new();
+    let mut input: [u8; 1] = [110]; // 'n' as u8 == 110
     io::stdin()
-        .read_line(&mut input)
+        .read_exact(&mut input)
         .map_err(CliError::ReadConfirmation)?;
 
-    Ok(matches!(input.trim().to_lowercase().as_str(), "y" | "yes"))
+    Ok(matches!(input[0] as char, 'y' | 'Y'))
 }
