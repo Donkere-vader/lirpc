@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GreetingRequest {
-    pub names: Vec<String>,
+    pub name: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -111,6 +111,11 @@ impl RustCodeGen {
                 let value = Self::type_to_tokens(value);
                 quote! { std::collections::HashMap<#key, #value> }
             }
+            Type::BTreeMap(key, value) => {
+                let key = Self::type_to_tokens(key);
+                let value = Self::type_to_tokens(value);
+                quote! { std::collections::BTreeMap<#key, #value> }
+            }
             Type::Unit => quote! { () },
             Type::String => quote! { String },
             Type::Bool => quote! { bool },

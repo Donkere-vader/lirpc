@@ -8,9 +8,12 @@ use std::{
 use clap::{Parser, Subcommand, ValueEnum};
 use lirpc::{
     api_spec::ApiSpec,
-    codegen::{CodeGen, CodeGenOptionHelp, CodeGenOptions, RustCodeGenOptions},
+    codegen::{
+        CodeGen, CodeGenOptionHelp, CodeGenOptions, RustCodeGenOptions, TypeScriptCodeGenOptions,
+    },
 };
 use lirpc_rs_codegen::RustCodeGen;
+use lirpc_ts_codegen::TypeScriptCodeGen;
 use tabled::{
     Table, Tabled,
     settings::{Panel, Style, Width, object::Rows},
@@ -39,12 +42,15 @@ enum Command {
         #[arg(long, short)]
         option: Vec<String>,
     },
+    #[clap(about = "Display the available options for each codegen language")]
     CodegenOptions,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum Language {
     Rust,
+    #[value(name = "typescript", alias("ts"))]
+    TypeScript,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -138,6 +144,10 @@ fn run_codegen(
         Language::Rust => {
             RustCodeGen::generate_package(&spec, RustCodeGenOptions::from_options(option))
         }
+        Language::TypeScript => TypeScriptCodeGen::generate_package(
+            &spec,
+            TypeScriptCodeGenOptions::from_options(option),
+        ),
     };
 
     for (relative_path, contents) in package {
@@ -186,15 +196,15 @@ impl From<CodeGenOptionHelp> for TabledCodeGenOptionHelp {
 fn show_codegen_options() {
     println!("An overview of the language specific options with code generation");
 
-    let rust_options = RustCodeGenOptions::help()
-        .into_iter()
-        .map(TabledCodeGenOptionHelp::from)
-        .collect::<Vec<_>>();
-
-    let ts_options = Vec::new(); // TODO
+    let rust_options = RustCodeGenOptions::help();
+    let ts_options = TypeScriptCodeGenOptions::help();
 
     for (lang, options) in [("Rust", rust_options), ("TypeScript", ts_options)] {
-        // TODO
+        let options = options
+            .into_iter()
+            .map(TabledCodeGenOptionHelp::from)
+            .collect::<Vec<_>>();
+
         let mut table = Table::new(options);
         table.modify(Rows::new(1..), Width::wrap(50).keep_words(true));
 

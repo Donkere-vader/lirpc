@@ -12,5 +12,5 @@ members = [
     "client_examples/auth/auth_client",
     "client_examples/auth/auth_lib",
     "client_examples/with_app_state/with_app_state_client",
-    "client_examples/with_app_state/with_app_state_lib",
+    "client_examples/with_app_state/with_app_state_lib", "lirpc_ts_codegen",
 ]

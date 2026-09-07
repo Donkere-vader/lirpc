@@ -466,7 +466,7 @@ dependencies = [
 
 [[package]]
 name = "greeter_lib"
-version = "0.1.0"
+version = "0.2.0-rc2"
 dependencies = [
  "lirpc_rs_client",
  "serde",
@@ -539,7 +539,7 @@ checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
 name = "lirpc"
-version = "0.2.0-rc1"
+version = "0.2.0-rc2"
 dependencies = [
  "bytes",
  "futures",
@@ -553,16 +553,16 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
- "ts_codegen",
 ]
 
 [[package]]
 name = "lirpc_cli"
-version = "0.2.0-rc1"
+version = "0.2.0-rc4"
 dependencies = [
  "clap",
  "lirpc",
  "lirpc_rs_codegen",
+ "lirpc_ts_codegen",
  "tabled",
  "thiserror",
 ]
@@ -597,13 +597,24 @@ dependencies = [
 
 [[package]]
 name = "lirpc_rs_codegen"
-version = "0.2.0-rc1"
+version = "0.2.0-rc2"
 dependencies = [
  "lirpc",
  "prettyplease",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "lirpc_ts_codegen"
+version = "0.1.0-rc1"
+dependencies = [
+ "lirpc",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "ts_codegen",
 ]
 
 [[package]]
@@ -1221,7 +1232,7 @@ dependencies = [
 
 [[package]]
 name = "ts_codegen"
-version = "0.1.0"
+version = "0.2.0-rc0"
 
 [[package]]
 name = "tungstenite"

@@ -1,6 +1,6 @@
 [package]
 name = "lirpc_rs_codegen"
-version = "0.2.0-rc1"
+version = "0.2.0-rc2"
 edition = "2024"
 license-file = "../LICENSE"
 homepage = "https://codeberg.org/donkere-vader/lirpc"
@@ -8,7 +8,7 @@ repository = "https://codeberg.org/donkere-vader/lirpc"
 description = "A crate for generating the LiRPC client library"
 
 [dependencies]
-lirpc = { path = "../lirpc", version = "0.2.0-rc1" }
+lirpc = { path = "../lirpc", version = "0.2.0-rc2" }
 prettyplease = "0.2.37"
 proc-macro2 = "1.0.106"
 quote = "1.0.46"

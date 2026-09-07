@@ -74,6 +74,9 @@ impl ToTS for InlineFunctionBody {
 
 #[derive(Debug)]
 pub enum ExpressionStatement {
+    Await {
+        on: Box<ExpressionStatement>,
+    },
     FunctionInvocation {
         name: String,
         parameters: Vec<ExpressionStatement>,
@@ -131,6 +134,7 @@ pub enum ExpressionStatement {
 impl ToTS for ExpressionStatement {
     fn to_typescript(&self) -> String {
         match self {
+            Self::Await { on } => format!("await {}", on_to_ts(on)),
             Self::FunctionInvocation { name, parameters } => {
                 format!("{name}({})", parameters_to_ts(parameters))
             }

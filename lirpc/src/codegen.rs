@@ -57,6 +57,29 @@ impl CodeGenOptions for RustCodeGenOptions {
     }
 }
 
+#[derive(Debug)]
+pub struct TypeScriptCodeGenOptions {
+    pub package_name: Option<String>,
+}
+
+impl CodeGenOptions for TypeScriptCodeGenOptions {
+    fn from_options(options: Vec<String>) -> Self {
+        let mut options = parse_options(options);
+
+        Self {
+            package_name: parse_string_option!(options, "package_name"),
+        }
+    }
+
+    fn help() -> Vec<CodeGenOptionHelp> {
+        vec![CodeGenOptionHelp {
+            key: "package_name",
+            value_type: "string",
+            help_text: "the name of the typescript package to be set in the package.json of the generated package",
+        }]
+    }
+}
+
 fn parse_options(options: Vec<String>) -> BTreeMap<String, String> {
     options
         .into_iter()

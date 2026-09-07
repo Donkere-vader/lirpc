@@ -8,7 +8,7 @@ async fn main() {
     let response = greet(
         &mut client,
         GreetingRequest {
-            names: vec!["Cas".to_string(), "Robbert".to_string()],
+            name: "Cas".to_string(),
         },
     )
     .await

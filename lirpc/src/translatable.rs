@@ -10,6 +10,7 @@ pub enum Type {
     Result(Box<Type>, Box<Type>),
     Option(Box<Type>),
     HashMap(Box<Type>, Box<Type>),
+    BTreeMap(Box<Type>, Box<Type>),
     Unit,
     String,
     Bool,
