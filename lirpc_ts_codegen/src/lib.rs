@@ -22,16 +22,9 @@ pub struct TypeScriptCodeGen;
 impl CodeGen<TypeScriptCodeGenOptions> for TypeScriptCodeGen {
     fn generate_package(
         spec: &ApiSpec,
-        options: TypeScriptCodeGenOptions,
+        _options: TypeScriptCodeGenOptions,
     ) -> BTreeMap<String, String> {
-        BTreeMap::from([
-            (
-                "package.json".to_string(),
-                Self::generate_package_json(spec, &options),
-            ),
-            (".gitignore".to_string(), "node_modules".to_string()),
-            ("src/index.ts".to_string(), Self::generate_index_ts(spec)),
-        ])
+        BTreeMap::from([("index.ts".to_string(), Self::generate_index_ts(spec))])
     }
 }
 
@@ -46,21 +39,6 @@ pub struct PackageJson<'a> {
 }
 
 impl TypeScriptCodeGen {
-    fn generate_package_json(spec: &ApiSpec, options: &TypeScriptCodeGenOptions) -> String {
-        serde_json::to_string_pretty(&PackageJson {
-            name: options.package_name.as_deref().unwrap_or(&spec.name),
-            version: &spec.version,
-            main: "src/index.ts",
-            r#type: "module",
-            dependencies: BTreeMap::from([
-                ("lirpc_ts_client".to_string(), "0.1.0-rc0".to_string()),
-                ("typescript".to_string(), "^7.0.2".to_string()),
-            ]),
-            scripts: BTreeMap::from([("build".to_string(), "npx tsc src/index.ts".to_string())]),
-        })
-        .expect("serialization of PackageJson should never fail")
-    }
-
     fn generate_index_ts(spec: &ApiSpec) -> String {
         CodeBlock(
             once(Statement::ImportStatement(
