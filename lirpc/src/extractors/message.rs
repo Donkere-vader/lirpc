@@ -1,20 +1,19 @@
-use serde::Deserialize;
-
 use crate::{
     connection_details::ConnectionDetails,
     extractors::{FromConnectionMessage, error::LiRpcExtractorError},
     lirpc_message::{LiRpcPayload, LiRpcRequest},
     lirpc_type::LiRpcType,
     translatable::Type,
+    transportable::Transportable,
 };
 
 pub struct Message<M>(pub M)
 where
-    M: for<'a> Deserialize<'a>;
+    M: Transportable;
 
 impl<S, M, C> FromConnectionMessage<S, C> for Message<M>
 where
-    M: LiRpcType + for<'a> Deserialize<'a> + Send + Sync + 'static,
+    M: LiRpcType + Transportable + Send + Sync + 'static,
     C: Clone + Send + Sync + 'static,
     S: Clone + Send + Sync + 'static,
 {

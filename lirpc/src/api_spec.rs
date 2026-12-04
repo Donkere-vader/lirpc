@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{translatable::Type, type_definition::TypeDefinition};
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ApiSpec {
     pub name: String,
     pub version: String,
@@ -97,7 +97,7 @@ impl ApiSpec {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LiRpcMethodSpec {
     pub messages: Vec<Type>,
     pub returns: Type,
