@@ -11,6 +11,7 @@ pub mod extractors;
 pub mod lirpc_message;
 pub mod lirpc_type;
 pub mod translatable;
+pub mod transportable;
 pub mod type_definition;
 
 pub use connection_details::ConnectionDetails;

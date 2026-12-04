@@ -3,7 +3,6 @@ name = "ts_codegen"
 version = "0.2.0-rc0"
 edition = "2024"
 license-file = "../LICENSE"
-homepage = "https://codeberg.org/donkere-vader/lirpc"
 repository = "https://codeberg.org/donkere-vader/lirpc"
 description = "A crate for programmatically generating TypeScript code"
 

@@ -4,7 +4,6 @@ version = "0.2.0-rc3"
 edition = "2024"
 license-file = "../LICENSE"
 description = "A cross-language typed RPC framework"
-homepage = "https://codeberg.org/donkere-vader/lirpc"
 repository = "https://codeberg.org/donkere-vader/lirpc"
 
 [lib]
@@ -21,10 +20,10 @@ tokio-tungstenite = "0.28"
 tokio-util = { version = "0.7", features = ["codec"] }
 bytes = "1"
 futures = "0.3"
-lirpc_macros = { path = "../lirpc_macros", version = "0.1.0" }
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
+lirpc_macros = { path = "../lirpc_macros", version = "0.1.0" }
 
 # for the examples
 tracing-subscriber = "0.3.22"

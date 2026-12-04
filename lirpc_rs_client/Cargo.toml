@@ -3,7 +3,6 @@ name = "lirpc_rs_client"
 version = "0.1.0"
 edition = "2024"
 license-file = "../LICENSE"
-homepage = "https://codeberg.org/donkere-vader/lirpc"
 repository = "https://codeberg.org/donkere-vader/lirpc"
 description = "The client library for automatically generated LiRPC client crates"
 
@@ -15,7 +14,9 @@ serde_json = "1.0.150"
 thiserror = "2.0.18"
 tokio = { version = "1.52.3", features = ["full"] }
 tokio-rustls = "0.26.4"
-tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
+tokio-tungstenite = { version = "0.30.0", features = [
+    "rustls-tls-webpki-roots",
+] }
 tokio-util = { version = "0.7.18", features = ["codec"] }
 tracing = "0.1.44"
 webpki-roots = "1.0.8"

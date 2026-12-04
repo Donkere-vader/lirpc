@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use crate::error::LiRpcError;
@@ -56,10 +55,10 @@ impl LiRpcResponseHeaders {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct LiRpcPayload(pub Value);
+pub struct LiRpcPayload(pub Vec<u8>);
 
 impl LiRpcPayload {
-    pub fn new(value: Value) -> Self {
+    pub fn new(value: Vec<u8>) -> Self {
         Self(value)
     }
 }

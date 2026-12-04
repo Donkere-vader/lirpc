@@ -3,7 +3,6 @@ name = "lirpc_ts_codegen"
 version = "0.1.0-rc2"
 edition = "2024"
 license-file = "../LICENSE"
-homepage = "https://codeberg.org/donkere-vader/lirpc"
 repository = "https://codeberg.org/donkere-vader/lirpc"
 description = "A crate for generating the TypeScript LiRPC client library"
 

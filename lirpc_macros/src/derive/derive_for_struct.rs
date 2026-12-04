@@ -1,8 +1,12 @@
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::ItemStruct;
+use syn::{Index, ItemStruct};
 
-use crate::derive::util::{generics_with_where_clauses, get_type_of_type};
+use crate::derive::util::{
+    field_set_to_named_or_unnamed, generics_with_where_clauses, get_type_of_type,
+};
+
+use super::util::CategorizedFields;
 
 pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
     let name = item.ident.clone();
@@ -60,6 +64,53 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
         }
     };
 
+    let field_serialization = item
+        .fields
+        .iter()
+        .enumerate()
+        .map(|(idx, f)| match &f.ident {
+            Some(ident) => quote! { self.#ident.serialize_to_buffer(buffer); },
+            None => {
+                let index = Index::from(idx);
+                quote! {self.#index.serialize_to_buffer(buffer);}
+            }
+        });
+
+    let cat_fields = field_set_to_named_or_unnamed(&item.fields);
+
+    let field_deserialization = match cat_fields {
+        CategorizedFields::NamedFields(items) => {
+            let fs = items
+                .into_iter()
+                .map(|(ident, ty)| {
+                    quote! {
+                        #ident: {
+                            let (extra_read, val) = #ty::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
+                            read += extra_read;
+                            val
+                        }
+                    }
+                });
+
+            quote! { { #(#fs),* } }
+        }
+        CategorizedFields::UnnamedFields(items) => {
+            let fs = items
+                .into_iter()
+                .map(|ty| {
+                    quote! {
+                        {
+                            let (extra_read, val) = #ty::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
+                            read += extra_read;
+                            val
+                        }
+                    }
+                });
+
+            quote! { ( #(#fs),* ) }
+        }
+    };
+
     TokenStream::from(quote! {
         impl #gs_with_clauses lirpc::lirpc_type::LiRpcType for #name #gs {
             fn translate() -> lirpc::type_definition::TypeDefinition {
@@ -76,6 +127,26 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
         impl #gs_with_clauses lirpc::translatable::Translatable for #name #gs {
             fn get_type() -> lirpc::translatable::Type {
                 lirpc::translatable::Type::TypeRef(#name_string.to_string())
+            }
+        }
+
+        impl #gs_with_clauses lirpc::transportable::Transportable for #name #gs {
+            fn serialize_to_buffer(&self, buffer: &mut Vec<u8>) -> usize {
+                let mut wrote = 0;
+
+                #(#field_serialization;)*
+
+                wrote
+            }
+
+            fn deserialize_from_buffer(
+                buffer: &[u8],
+            ) -> Result<(usize, Self), lirpc::transportable::DeserializationError> {
+                let mut read = 0;
+
+                let me = Self #field_deserialization;
+
+                Ok((read, me))
             }
         }
     })

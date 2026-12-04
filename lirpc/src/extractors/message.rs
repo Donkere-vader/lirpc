@@ -26,9 +26,8 @@ where
         _state: &S,
     ) -> Result<Self, Self::Error> {
         match &message.payload {
-            Some(LiRpcPayload(json_value)) => Ok(Self(serde_json::from_value(json_value.clone())?)),
-            // TODO: probably not very clean to just parse an empty string here
-            None => Ok(Self(serde_json::from_str("")?)),
+            Some(LiRpcPayload(payload)) => Ok(Self(M::deserialize_from_buffer(payload)?.1)),
+            None => Ok(Self(M::deserialize_from_buffer(&[])?.1)),
         }
     }
 

@@ -1,8 +1,5 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
-use serde_json::json;
-use tracing::error;
-
 use crate::{
     api_spec::LiRpcMethodSpec,
     connection_details::ConnectionDetails,
@@ -29,33 +26,19 @@ where
 }
 
 fn build_lirpc_response(message_id: u32, is_ok: bool, payload: impl Translatable) -> LiRpcResponse {
-    let serialized_payload = serde_json::to_value(payload);
+    let serialized_payload = payload.serialize();
 
     let headers = LiRpcResponseHeaders::new(
         message_id,
-        match (is_ok, &serialized_payload) {
+        match is_ok {
             // An error occurred in the handler
-            (false, _) => LiRpcResponseResultHeader::Err,
+            false => LiRpcResponseResultHeader::Err,
             // An error occurred when serializing the response
-            (true, Err(_)) => LiRpcResponseResultHeader::Err,
-            // both things went Ok
-            (true, Ok(_)) => LiRpcResponseResultHeader::Ok,
+            true => LiRpcResponseResultHeader::Ok,
         },
     );
 
-    LiRpcResponse::new(
-        headers,
-        Some(LiRpcPayload::new(match serialized_payload {
-            Ok(p) => p,
-            Err(e) => {
-                error!("error serializing response: {e}");
-                json!({
-                    "error": "server_error",
-                    "detail": "an error occurred on the server which it was unable to recover from"
-                })
-            }
-        })),
-    )
+    LiRpcResponse::new(headers, Some(LiRpcPayload::new(serialized_payload)))
 }
 
 macro_rules! try_extract {

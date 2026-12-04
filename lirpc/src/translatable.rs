@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::transportable::Transportable;
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "snake_case")]
 pub enum Type {
@@ -28,7 +30,7 @@ pub enum Type {
 
 pub trait Translatable
 where
-    Self: Serialize + for<'a> Deserialize<'a>,
+    Self: Transportable,
 {
     fn get_type() -> Type;
 }

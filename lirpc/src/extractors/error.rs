@@ -1,11 +1,12 @@
-use serde::{Deserialize, Serialize};
+use crate::{
+    translatable::{Translatable, Type},
+    transportable::{DeserializationError, Transportable},
+};
 
-use crate::translatable::{Translatable, Type};
-
-#[derive(Serialize, Deserialize, Debug)]
-#[serde(tag = "error", content = "details")]
+#[derive(thiserror::Error, Debug)]
 pub enum LiRpcExtractorError {
-    SerdeError(String),
+    #[error("Error deserializing payload: {0}")]
+    DeserializationError(#[from] DeserializationError),
 }
 
 impl Translatable for LiRpcExtractorError {
@@ -14,8 +15,14 @@ impl Translatable for LiRpcExtractorError {
     }
 }
 
-impl From<serde_json::Error> for LiRpcExtractorError {
-    fn from(value: serde_json::Error) -> Self {
-        Self::SerdeError(format!("{value}"))
+impl Transportable for LiRpcExtractorError {
+    fn serialize_to_buffer(&self, _buffer: &mut Vec<u8>) -> usize {
+        todo!()
+    }
+
+    fn deserialize_from_buffer(
+        _buffer: &[u8],
+    ) -> Result<(usize, Self), crate::transportable::DeserializationError> {
+        todo!()
     }
 }
