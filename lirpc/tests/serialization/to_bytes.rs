@@ -14,7 +14,7 @@ fn test_basic_struct_with_named_fields_serialization_and_deserialization() {
         bool: true,
     };
 
-    let serialized = instance.serialize();
+    let serialized = instance.serialize_to_bytes();
 
     assert_eq!(serialized, vec![0b1100, 0b1]);
 
@@ -32,7 +32,7 @@ fn test_basic_struct_with_unnamed_fields_serialization_and_deserialization() {
 
     let instance = MyStruct(12, true);
 
-    let serialized = instance.serialize();
+    let serialized = instance.serialize_to_bytes();
 
     assert_eq!(serialized, vec![0b1100, 0b1]);
 
@@ -54,8 +54,8 @@ fn test_basic_enum_serialization_and_deserialization() {
     let instance_num = MyEnum::Num(12);
     let instance_bool = MyEnum::Bool(false);
 
-    let serialized_num = instance_num.serialize();
-    let serialized_bool = instance_bool.serialize();
+    let serialized_num = instance_num.serialize_to_bytes();
+    let serialized_bool = instance_bool.serialize_to_bytes();
 
     assert_eq!(serialized_num, vec![0, 0, 0, 0, 0, 0, 0, 0, 0b1100]);
     assert_eq!(serialized_bool, vec![1, 0, 0, 0, 0, 0, 0, 0, 0b0]);

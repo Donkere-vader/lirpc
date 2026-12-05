@@ -17,3 +17,7 @@ pub mod type_definition;
 pub use connection_details::ConnectionDetails;
 pub use server::NamedHandler;
 pub use server::ServerBuilder;
+
+pub mod reexports {
+    pub use serde_json;
+}

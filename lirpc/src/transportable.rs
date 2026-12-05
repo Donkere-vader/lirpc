@@ -1,3 +1,5 @@
+use serde_json::json;
+
 #[derive(thiserror::Error, Debug)]
 pub enum DeserializationError {
     #[error("Unexpected end of bytes")]
@@ -6,6 +8,18 @@ pub enum DeserializationError {
     InvalidBoolean,
     #[error("Error deserializing enum: invalid variant found")]
     InvalidEnumVariant,
+    #[error("Error parsing json: {0}")]
+    JsonParseError(#[from] serde_json::Error),
+    #[error(
+        "Found unexpected value when attempting to deserialize the unit type. Expected `[]`, found: {0}"
+    )]
+    UnexpectedValueFoundForUnit(serde_json::Value),
+}
+
+#[derive(thiserror::Error, Debug)]
+pub enum SerializationError {
+    #[error("Error serializing to json: {0}")]
+    JsonParseError(#[from] serde_json::Error),
 }
 
 /// Types should implement this to be
@@ -19,19 +33,33 @@ where
     /// returns the amount of bytes written
     fn serialize_to_buffer(&self, buffer: &mut Vec<u8>) -> usize;
 
-    /// Serialize this type to a vector of bytes: `Vec<u8>`
-    fn serialize(&self) -> Vec<u8> {
-        let mut buffer = Vec::new();
-        self.serialize_to_buffer(&mut buffer);
-        buffer
-    }
-
     /// Returns (bytes read, Self)
     ///
     /// The buffer should be given with the offset already applied.
     /// E.g. at the point of passing buffer to this function, the implementation
     /// of the trait can expect the next bytes to be the serialization of this type.
     fn deserialize_from_buffer(buffer: &[u8]) -> Result<(usize, Self), DeserializationError>;
+
+    /// Serialize this type to a vector of bytes: `Vec<u8>`
+    fn serialize_to_bytes(&self) -> Vec<u8> {
+        let mut buffer = Vec::new();
+        self.serialize_to_buffer(&mut buffer);
+        buffer
+    }
+
+    fn serialize_to_json(&self) -> Result<String, SerializationError> {
+        Ok(serde_json::to_string(&self.serialize_to_json_value()?)?)
+    }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError>;
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError>;
+
+    fn deserialize_from_json(json: &str) -> Result<Self, DeserializationError> {
+        let as_value: serde_json::Value = serde_json::from_str(json)?;
+
+        Self::deserialize_from_json_value(as_value)
+    }
 }
 
 macro_rules! impl_transportable_for_num_type {
@@ -53,6 +81,30 @@ macro_rules! impl_transportable_for_num_type {
 
                 Ok((size_of::<Self>(), Self::from_le_bytes(self_bytes)))
             }
+
+            fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+                Ok(serde_json::to_value(self)?)
+            }
+
+            fn deserialize_from_json_value(
+                json: serde_json::Value,
+            ) -> Result<Self, DeserializationError> {
+                Ok(serde_json::from_value(json)?)
+            }
+        }
+    };
+}
+
+macro_rules! impl_default_serde_json_for_type {
+    () => {
+        fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+            Ok(serde_json::to_value(self)?)
+        }
+
+        fn deserialize_from_json_value(
+            json: serde_json::Value,
+        ) -> Result<Self, DeserializationError> {
+            Ok(serde_json::from_value(json)?)
         }
     };
 }
@@ -90,6 +142,8 @@ impl Transportable for String {
             String::from_utf8_lossy(blob).to_string(),
         ))
     }
+
+    impl_default_serde_json_for_type!();
 }
 
 impl Transportable for bool {
@@ -109,6 +163,8 @@ impl Transportable for bool {
             _ => Err(DeserializationError::InvalidBoolean),
         }
     }
+
+    impl_default_serde_json_for_type!();
 }
 
 impl<T> Transportable for Box<T>
@@ -122,6 +178,14 @@ where
     fn deserialize_from_buffer(buffer: &[u8]) -> Result<(usize, Self), DeserializationError> {
         let (size, inner) = T::deserialize_from_buffer(buffer)?;
         Ok((size, Box::new(inner)))
+    }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        (**self).serialize_to_json_value()
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+        Ok(Box::new(T::deserialize_from_json_value(json)?))
     }
 }
 
@@ -155,6 +219,14 @@ where
 
         Ok((read, vec))
     }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        todo!()
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+        todo!()
+    }
 }
 
 impl<T, E> Transportable for Result<T, E>
@@ -185,6 +257,14 @@ where
             _ => Err(DeserializationError::InvalidEnumVariant),
         }
     }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        todo!()
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+        todo!()
+    }
 }
 
 impl<T> Transportable for Option<T>
@@ -211,6 +291,19 @@ where
             _ => Err(DeserializationError::InvalidEnumVariant),
         }
     }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        match self {
+            Some(inner) => Ok(serde_json::to_value(
+                json!({ "type": "some", "inner": inner.serialize_to_json_value()? }),
+            )?),
+            None => Ok(json!({ "type": "none" })),
+        }
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+        todo!()
+    }
 }
 
 impl Transportable for () {
@@ -220,6 +313,20 @@ impl Transportable for () {
 
     fn deserialize_from_buffer(_: &[u8]) -> Result<(usize, Self), DeserializationError> {
         Ok((0, ()))
+    }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        Ok(serde_json::Value::Array(Vec::new()))
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+        if let serde_json::Value::Array(array) = &json
+            && array.is_empty()
+        {
+            Ok(())
+        } else {
+            Err(DeserializationError::UnexpectedValueFoundForUnit(json))
+        }
     }
 }
 
@@ -237,7 +344,7 @@ macro_rules! impl_transportable_for_tuple {
                 wrote
             }
 
-            #[allow(clippy::collection_is_never_read)]
+            #[allow(clippy::collection_is_never_read)] // TODO: check if this `allow` is still needed
             fn deserialize_from_buffer(
                 buffer: &[u8],
             ) -> Result<(usize, Self), DeserializationError> {
@@ -250,6 +357,14 @@ macro_rules! impl_transportable_for_tuple {
                 }, )+);
 
                 Ok((read, tuple))
+            }
+
+            fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+                todo!()
+            }
+
+            fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+                todo!()
             }
         }
     };

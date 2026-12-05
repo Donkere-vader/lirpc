@@ -207,6 +207,14 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                     _ => Err(lirpc::transportable::DeserializationError::InvalidEnumVariant),
                 }
             }
+
+            fn serialize_to_json_value(&self) -> Result<lirpc::reexports::serde_json::Value, lirpc::transportable::SerializationError> {
+                todo!()
+            }
+
+            fn deserialize_from_json_value(value: lirpc::reexports::serde_json::Value) -> Result<Self, lirpc::transportable::DeserializationError> {
+                todo!()
+            }
         }
     })
 }

@@ -1,6 +1,6 @@
 use crate::{
     translatable::{Translatable, Type},
-    transportable::{DeserializationError, Transportable},
+    transportable::{DeserializationError, SerializationError, Transportable},
 };
 
 #[derive(thiserror::Error, Debug)]
@@ -23,6 +23,14 @@ impl Transportable for LiRpcExtractorError {
     fn deserialize_from_buffer(
         _buffer: &[u8],
     ) -> Result<(usize, Self), crate::transportable::DeserializationError> {
+        todo!()
+    }
+
+    fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
+        todo!()
+    }
+
+    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
         todo!()
     }
 }

@@ -26,7 +26,7 @@ where
 }
 
 fn build_lirpc_response(message_id: u32, is_ok: bool, payload: impl Translatable) -> LiRpcResponse {
-    let serialized_payload = payload.serialize();
+    let serialized_payload = payload.serialize_to_bytes();
 
     let headers = LiRpcResponseHeaders::new(
         message_id,
