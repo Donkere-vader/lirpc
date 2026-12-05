@@ -14,6 +14,10 @@ pub enum DeserializationError {
         "Found unexpected value when attempting to deserialize the unit type. Expected `[]`, found: {0}"
     )]
     UnexpectedValueFoundForUnit(serde_json::Value),
+    #[error("Found unexpected value when attempting to deserialize. Expected {0}, found: {1}")]
+    UnexpectedValueFound(String, serde_json::Value),
+    #[error("Error deserializing, missing required field {0}")]
+    MissingField(String),
 }
 
 #[derive(thiserror::Error, Debug)]
@@ -302,7 +306,35 @@ where
     }
 
     fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
-        todo!()
+        let mut object = match json {
+            serde_json::Value::Object(o) => o,
+            _ => {
+                return Err(DeserializationError::UnexpectedValueFound(
+                    "Object".to_string(),
+                    json,
+                ));
+            }
+        };
+
+        let key = match object.remove("type") {
+            Some(serde_json::Value::String(s)) => s,
+            Some(v) => {
+                return Err(DeserializationError::UnexpectedValueFound(
+                    "String".to_string(),
+                    v,
+                ));
+            }
+            None => return Err(DeserializationError::MissingField("type".to_string())),
+        };
+
+        match key.as_str() {
+            "some" => match object.remove("inner") {
+                Some(v) => Ok(Self::Some(T::deserialize_from_json_value(v)?)),
+                None => Err(DeserializationError::MissingField("inner".to_string())),
+            },
+            "none" => Ok(Self::None),
+            _ => Err(DeserializationError::InvalidEnumVariant),
+        }
     }
 }
 

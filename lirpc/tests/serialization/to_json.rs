@@ -48,3 +48,16 @@ fn test_serialization_of_boolean_from_and_to_json() {
 
     assert_eq!(deserialized, false)
 }
+
+#[test]
+fn test_serialization_of_option_some_from_and_to_json() {
+    let value = Some(12);
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"{"inner":12,"type":"some"}"#);
+
+    let deserialized = <Option<u16>>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, Some(12))
+}
