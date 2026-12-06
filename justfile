@@ -21,3 +21,10 @@ publish-dry-run:
     cargo publish -p lirpc_rs_codegen --dry-run
     cargo publish -p lirpc_cli --dry-run
     cargo publish -p lirpc_rs_client --dry-run
+
+make-release version:
+    exit $(git diff | wc -l) # assert that there are no uncommitted changes
+    cargo release version {{version}} --execute --no-confirm
+    git add .
+    git commit -m "Release v{{version}}"
+    git tag v{{version}}
