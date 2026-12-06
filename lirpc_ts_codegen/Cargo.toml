@@ -1,9 +1,9 @@
 [package]
 name = "lirpc_ts_codegen"
-version = "0.1.0-rc2"
-edition = "2024"
-license-file = "../LICENSE"
-repository = "https://codeberg.org/donkere-vader/lirpc"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
 description = "A crate for generating the TypeScript LiRPC client library"
 
 [dependencies]

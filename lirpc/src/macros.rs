@@ -5,6 +5,7 @@
 /// # Example
 ///
 /// ```rust
+/// # use pretty_assertions::assert_eq;
 /// # use lirpc::{ServerBuilder, compile_json_api_spec, handlers, types};
 /// # use lirpc_macros::LiRpcType;
 /// # use serde::{Serialize, Deserialize};
@@ -28,7 +29,32 @@
 ///
 /// // Note that the fields "name" and "version" are pulled
 /// // from the env variables that cargo sets.
-/// assert_eq!(api_spec, "{\"name\":\"lirpc\",\"version\":\"0.2.0-rc3\",\"methods\":{\"greet\":{\"messages\":[],\"returns\":\"unit\"}},\"types\":{\"GreetingRequest\":{\"struct\":{\"ident\":\"GreetingRequest\",\"fields\":{\"unnamed\":[]},\"generics\":[]}},\"GreetingResponse\":{\"struct\":{\"ident\":\"GreetingResponse\",\"fields\":{\"unnamed\":[]},\"generics\":[]}}}}");
+/// assert_eq!(
+///     serde_json::from_str::<serde_json::Value>(&api_spec).unwrap(),
+///     serde_json::json!({
+///         "types": {
+///             "GreetingResponse": {
+///                 "struct": {
+///                     "ident": "GreetingResponse",
+///                     "fields": { "unnamed": [] },
+///                     "generics": []
+///                 }
+///             },
+///             "GreetingRequest": {
+///                 "struct": {
+///                     "ident": "GreetingRequest",
+///                     "fields": { "unnamed": [] },
+///                     "generics": []
+///                 }
+///             }
+///         },
+///         "methods": {
+///             "greet": { "messages": [], "returns": "unit" }
+///         },
+///         "version": env!("CARGO_PKG_VERSION"),
+///         "name": "lirpc"
+///     }),
+/// );
 /// ```
 #[macro_export]
 macro_rules! compile_json_api_spec {

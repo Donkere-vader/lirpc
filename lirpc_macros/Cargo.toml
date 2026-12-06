@@ -1,10 +1,10 @@
 [package]
 name = "lirpc_macros"
-version = "0.1.0"
-edition = "2024"
-license-file = "../LICENSE"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
 description = "macros for the lirpc framework"
-repository = "https://codeberg.org/donkere-vader/lirpc"
 
 [lib]
 proc-macro = true
