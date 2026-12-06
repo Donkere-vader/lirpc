@@ -11,9 +11,9 @@ name = "lirpc"
 path = "src/main.rs"
 
 [dependencies]
-lirpc_rs_codegen = { path = "../lirpc_rs_codegen", version = "0.2.0" }
-lirpc_ts_codegen = { path = "../lirpc_ts_codegen", version = "0.2.0" }
+lirpc_rs_codegen = { path = "../lirpc_rs_codegen", version = "0.3.0-rc0" }
+lirpc_ts_codegen = { path = "../lirpc_ts_codegen", version = "0.3.0-rc0" }
 clap = { version = "4.6.2", features = ["derive"] }
-lirpc = { version = "0.2.0", path = "../lirpc" }
+lirpc = { version = "0.3.0-rc0", path = "../lirpc" }
 thiserror = "2.0.18"
 tabled = "0.22.0"

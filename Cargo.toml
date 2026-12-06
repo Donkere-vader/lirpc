@@ -12,6 +12,6 @@ members = [
 
 [workspace.package]
 edition = "2024"
-version = "0.2.0"
+version = "0.3.0-rc0"
 license-file = "LICENSE"
 repository = "https://codeberg.org/donkere-vader/lirpc"
