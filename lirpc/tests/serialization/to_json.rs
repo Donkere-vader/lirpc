@@ -61,3 +61,29 @@ fn test_serialization_of_option_some_from_and_to_json() {
 
     assert_eq!(deserialized, Some(12))
 }
+
+#[test]
+fn test_serialization_of_option_none_from_and_to_json() {
+    let value: Option<u16> = None;
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"{"type":"none"}"#);
+
+    let deserialized = <Option<u16>>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, None)
+}
+
+#[test]
+fn test_serialization_of_result_ok_from_and_to_json() {
+    let value: Result<u16, String> = Ok(12);
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"{"inner":12,"type":"ok"}"#);
+
+    let deserialized = <Result<u16, String>>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, Ok(12))
+}

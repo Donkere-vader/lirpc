@@ -263,11 +263,45 @@ where
     }
 
     fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
-        todo!()
+        match self {
+            Ok(inner) => Ok(serde_json::to_value(
+                json!({ "type": "ok", "inner": inner.serialize_to_json_value()? }),
+            )?),
+            Err(inner) => Ok(json!({ "type": "none", "inner": inner.serialize_to_json_value()? })),
+        }
     }
 
     fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
-        todo!()
+        let mut object = match json {
+            serde_json::Value::Object(o) => o,
+            _ => {
+                return Err(DeserializationError::UnexpectedValueFound(
+                    "Object".to_string(),
+                    json,
+                ));
+            }
+        };
+
+        let key = match object.remove("type") {
+            Some(serde_json::Value::String(s)) => s,
+            Some(v) => {
+                return Err(DeserializationError::UnexpectedValueFound(
+                    "String".to_string(),
+                    v,
+                ));
+            }
+            None => return Err(DeserializationError::MissingField("type".to_string())),
+        };
+
+        let inner = object
+            .remove("inner")
+            .ok_or(DeserializationError::MissingField("inner".to_string()))?;
+
+        match key.as_str() {
+            "ok" => Ok(Self::Ok(T::deserialize_from_json_value(inner)?)),
+            "err" => Ok(Self::Err(E::deserialize_from_json_value(inner)?)),
+            _ => Err(DeserializationError::InvalidEnumVariant),
+        }
     }
 }
 
