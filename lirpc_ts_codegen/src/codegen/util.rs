@@ -31,8 +31,39 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
         Type::TypeRef(ident) => TsType::TypeRef(ident.to_string()),
         Type::Vec(ty) => TsType::Array(Box::new(rust_type_to_ts_type(ty))),
         Type::Box(inner) => rust_type_to_ts_type(inner),
-        Type::Option(_) => todo!(),    // TODO
-        Type::Result(_, _) => todo!(), // TODO
+        Type::Option(inner) => TsType::Union(
+            Box::new(TsType::Object(vec![
+                (
+                    "type".to_string(),
+                    true,
+                    TsType::SpecificString("some".to_string()),
+                ),
+                ("inner".to_string(), true, rust_type_to_ts_type(inner)),
+            ])),
+            vec![TsType::Object(vec![(
+                "type".to_string(),
+                true,
+                TsType::SpecificString("none".to_string()),
+            )])],
+        ),
+        Type::Result(ok, err) => TsType::Union(
+            Box::new(TsType::Object(vec![
+                (
+                    "type".to_string(),
+                    true,
+                    TsType::SpecificString("ok".to_string()),
+                ),
+                ("inner".to_string(), true, rust_type_to_ts_type(ok)),
+            ])),
+            vec![TsType::Object(vec![
+                (
+                    "type".to_string(),
+                    true,
+                    TsType::SpecificString("err".to_string()),
+                ),
+                ("inner".to_string(), true, rust_type_to_ts_type(err)),
+            ])],
+        ),
         Type::HashMap(t1, t2) | Type::BTreeMap(t1, t2) => TsType::Class(
             "Map".to_string(),
             vec![rust_type_to_ts_type(t1), rust_type_to_ts_type(t2)],
