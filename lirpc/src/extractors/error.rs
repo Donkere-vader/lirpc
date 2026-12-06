@@ -30,7 +30,7 @@ impl Transportable for LiRpcExtractorError {
         todo!()
     }
 
-    fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
+    fn deserialize_from_json_value(_json: serde_json::Value) -> Result<Self, DeserializationError> {
         todo!()
     }
 }
