@@ -1,9 +1,0 @@
-[package]
-name = "with_app_state_client"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-with_app_state_lib = { path = "../with_app_state_lib" }
-tokio = { version = "1.52.4", features = ["full"] }
-lirpc_rs_client = { path = "../../../lirpc_rs_client"}

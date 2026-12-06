@@ -53,23 +53,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "auth_client"
-version = "0.1.0"
-dependencies = [
- "auth_lib",
- "lirpc_rs_client",
- "tokio",
-]
-
-[[package]]
-name = "auth_lib"
-version = "0.1.0"
-dependencies = [
- "lirpc_rs_client",
- "serde",
-]
-
-[[package]]
 name = "aws-lc-rs"
 version = "1.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -453,23 +436,6 @@ dependencies = [
  "libc",
  "r-efi 6.0.0",
  "rand_core 0.10.1",
-]
-
-[[package]]
-name = "greeter_client"
-version = "0.1.0"
-dependencies = [
- "greeter_lib",
- "lirpc_rs_client",
- "tokio",
-]
-
-[[package]]
-name = "greeter_lib"
-version = "0.2.0-rc2"
-dependencies = [
- "lirpc_rs_client",
- "serde",
 ]
 
 [[package]]
@@ -1441,23 +1407,6 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
-
-[[package]]
-name = "with_app_state_client"
-version = "0.1.0"
-dependencies = [
- "lirpc_rs_client",
- "tokio",
- "with_app_state_lib",
-]
-
-[[package]]
-name = "with_app_state_lib"
-version = "0.1.0"
-dependencies = [
- "lirpc_rs_client",
- "serde",
-]
 
 [[package]]
 name = "yansi"

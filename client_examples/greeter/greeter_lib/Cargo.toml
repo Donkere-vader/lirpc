@@ -1,8 +1,0 @@
-[package]
-name = "greeter_lib"
-version = "0.2.0-rc2"
-edition = "2024"
-
-[dependencies]
-lirpc_rs_client = { path = "../../../lirpc_rs_client" }
-serde = { version = "1.0.228", features = ["derive"] }
