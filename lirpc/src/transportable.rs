@@ -18,6 +18,8 @@ pub enum DeserializationError {
     UnexpectedValueFound(String, serde_json::Value),
     #[error("Error deserializing, missing required field {0}")]
     MissingField(String),
+    #[error("JSON array was shorter than tuple into which to deserialize")]
+    UnexpectedEndOfTuple,
 }
 
 #[derive(thiserror::Error, Debug)]
@@ -225,11 +227,28 @@ where
     }
 
     fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
-        todo!()
+        Ok(serde_json::Value::Array(
+            self.iter()
+                .map(Transportable::serialize_to_json_value)
+                .collect::<Result<Vec<_>, _>>()?,
+        ))
     }
 
     fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
-        todo!()
+        let array = match json {
+            serde_json::Value::Array(a) => a,
+            _ => {
+                return Err(DeserializationError::UnexpectedValueFound(
+                    "Array".to_string(),
+                    json,
+                ));
+            }
+        };
+
+        array
+            .into_iter()
+            .map(T::deserialize_from_json_value)
+            .collect::<Result<Vec<_>, _>>()
     }
 }
 
@@ -426,11 +445,20 @@ macro_rules! impl_transportable_for_tuple {
             }
 
             fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
-                todo!()
+                Ok(serde_json::Value::Array(vec![
+                    $( self.$idx.serialize_to_json_value()?, )+
+                ]))
             }
 
             fn deserialize_from_json_value(json: serde_json::Value) -> Result<Self, DeserializationError> {
-                todo!()
+                let mut array: Vec<serde_json::Value> = match json {
+                    serde_json::Value::Array(a) => a,
+                    _ => return Err(DeserializationError::UnexpectedValueFound("Array".to_string(), json)),
+                };
+
+                Ok((
+                    $( $ty::deserialize_from_json_value(array.remove(0))?, )+
+                ))
             }
         }
     };

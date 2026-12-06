@@ -36,7 +36,6 @@ macro_rules! test_serialization_of_number_from_and_to_json {
 #[rustfmt::skip] test_serialization_of_number_from_and_to_json!(test_serialization_of_usize_from_and_to_json, usize, 12);
 
 #[test]
-#[allow(clippy::bool_assert_comparison)] // for conformity with other tests
 fn test_serialization_of_boolean_from_and_to_json() {
     let value = false;
 
@@ -46,7 +45,7 @@ fn test_serialization_of_boolean_from_and_to_json() {
 
     let deserialized = bool::deserialize_from_json(&serialized).unwrap();
 
-    assert_eq!(deserialized, false)
+    assert_eq!(deserialized, value)
 }
 
 #[test]
@@ -59,7 +58,7 @@ fn test_serialization_of_option_some_from_and_to_json() {
 
     let deserialized = <Option<u16>>::deserialize_from_json(&serialized).unwrap();
 
-    assert_eq!(deserialized, Some(12))
+    assert_eq!(deserialized, value)
 }
 
 #[test]
@@ -72,7 +71,7 @@ fn test_serialization_of_option_none_from_and_to_json() {
 
     let deserialized = <Option<u16>>::deserialize_from_json(&serialized).unwrap();
 
-    assert_eq!(deserialized, None)
+    assert_eq!(deserialized, value)
 }
 
 #[test]
@@ -85,5 +84,31 @@ fn test_serialization_of_result_ok_from_and_to_json() {
 
     let deserialized = <Result<u16, String>>::deserialize_from_json(&serialized).unwrap();
 
-    assert_eq!(deserialized, Ok(12))
+    assert_eq!(deserialized, value)
+}
+
+#[test]
+fn test_serialization_of_tuple_from_and_to_json() {
+    let value = (12, "Hello".to_string());
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"[12,"Hello"]"#);
+
+    let deserialized = <(u16, String)>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
+}
+
+#[test]
+fn test_serialization_of_vec_from_and_to_json() {
+    let value = vec![12, 13, 14];
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"[12,13,14]"#);
+
+    let deserialized = <Vec<u16>>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
 }
