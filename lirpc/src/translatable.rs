@@ -82,3 +82,20 @@ impl<T: Translatable> Translatable for Vec<T> {
         Type::Vec(Box::new(T::get_type()))
     }
 }
+
+#[cfg(feature = "uuid")]
+impl Translatable for uuid::Uuid {
+    fn get_type() -> Type {
+        Type::String
+    }
+}
+
+#[cfg(feature = "chrono")]
+impl<T: chrono::TimeZone> Translatable for chrono::DateTime<T>
+where
+    Self: for<'de> Deserialize<'de>,
+{
+    fn get_type() -> Type {
+        Type::String
+    }
+}

@@ -1,4 +1,10 @@
+#[cfg(feature = "chrono")]
+use chrono::DateTime;
+#[cfg(feature = "chrono")]
+use serde::Deserialize;
 use serde_json::json;
+#[cfg(feature = "uuid")]
+use uuid::Uuid;
 
 #[derive(thiserror::Error, Debug)]
 pub enum DeserializationError {
@@ -492,6 +498,35 @@ pub fn forward_buffer(buffer: &[u8], amount: usize) -> Result<&[u8], Deserializa
     buffer
         .get(amount..)
         .ok_or(DeserializationError::UnexpectedEndOfBytes)
+}
+
+#[cfg(feature = "uuid")]
+impl Transportable for Uuid {
+    fn serialize_to_buffer(&self, _buffer: &mut Vec<u8>) -> usize {
+        todo!()
+    }
+
+    fn deserialize_from_buffer(_buffer: &[u8]) -> Result<(usize, Self), DeserializationError> {
+        todo!()
+    }
+
+    impl_default_serde_json_for_type!();
+}
+
+#[cfg(feature = "chrono")]
+impl<T: chrono::TimeZone> Transportable for DateTime<T>
+where
+    Self: for<'de> Deserialize<'de>,
+{
+    fn serialize_to_buffer(&self, _buffer: &mut Vec<u8>) -> usize {
+        todo!()
+    }
+
+    fn deserialize_from_buffer(_buffer: &[u8]) -> Result<(usize, Self), DeserializationError> {
+        todo!()
+    }
+
+    impl_default_serde_json_for_type!();
 }
 
 #[cfg(test)]

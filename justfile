@@ -1,7 +1,7 @@
 ci:
-    cargo build
+    cargo build --all-features
     cargo build --examples
-    cargo clippy -- -D warnings
+    cargo clippy --all--features -- -D warnings
     cargo clippy --examples -- -D warnings
     cargo test
 
