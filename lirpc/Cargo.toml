@@ -23,7 +23,7 @@ futures = "0.3"
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
-lirpc_macros = { path = "../lirpc_macros", version = "0.3.0-rc0" }
+lirpc_macros = { path = "../lirpc_macros", version = "0.3.0-rc1" }
 
 # for the examples
 tracing-subscriber = "0.3.22"

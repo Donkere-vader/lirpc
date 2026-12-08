@@ -505,7 +505,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "lirpc"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "bytes",
  "futures",
@@ -523,7 +523,7 @@ dependencies = [
 
 [[package]]
 name = "lirpc_cli"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "clap",
  "lirpc",
@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "lirpc_macros"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -544,7 +544,7 @@ dependencies = [
 
 [[package]]
 name = "lirpc_rs_client"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "futures",
  "rustls",
@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "lirpc_rs_codegen"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "lirpc",
  "prettyplease",
@@ -572,7 +572,7 @@ dependencies = [
 
 [[package]]
 name = "lirpc_ts_codegen"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 dependencies = [
  "lirpc",
  "pretty_assertions",
@@ -1196,7 +1196,7 @@ dependencies = [
 
 [[package]]
 name = "ts_codegen"
-version = "0.3.0-rc0"
+version = "0.3.0-rc1"
 
 [[package]]
 name = "tungstenite"
