@@ -1,6 +1,6 @@
 {
     "name": "lirpc_ts_client",
-    "version": "0.1.0-rc0",
+    "version": "0.3.0-rc1",
     "description": "TypeScript client for LiRPC (WebSocket transport)",
     "type": "module",
     "main": "dist/index.js",
