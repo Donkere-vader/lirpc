@@ -55,13 +55,7 @@ impl LiRpcResponseHeaders {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct LiRpcPayload(pub Vec<u8>);
-
-impl LiRpcPayload {
-    pub fn new(value: Vec<u8>) -> Self {
-        Self(value)
-    }
-}
+pub struct LiRpcPayload(pub serde_json::Value);
 
 impl TryFrom<Message> for LiRpcRequest {
     type Error = LiRpcError;

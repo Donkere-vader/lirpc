@@ -1,4 +1,6 @@
 use lirpc::transportable::Transportable;
+use lirpc_macros::LiRpcType;
+use pretty_assertions::assert_eq;
 
 macro_rules! test_serialization_of_number_from_and_to_json {
     ($name:ident, $ty:ty, $value:literal) => {
@@ -109,6 +111,50 @@ fn test_serialization_of_vec_from_and_to_json() {
     assert_eq!(serialized, r#"[12,13,14]"#);
 
     let deserialized = <Vec<u16>>::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
+}
+
+#[test]
+fn test_serialization_of_custom_enum_from_and_to_json_01() {
+    #[derive(LiRpcType, PartialEq, Eq, Debug)]
+    enum MyEnum {
+        A(String),
+        B { value: u32, is_something: bool },
+    }
+
+    let value = MyEnum::A("Hello there!".to_string());
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"{"inner":["Hello there!"],"type":"A"}"#);
+
+    let deserialized = MyEnum::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
+}
+
+#[test]
+fn test_serialization_of_custom_enum_from_and_to_json_02() {
+    #[derive(LiRpcType, PartialEq, Eq, Debug)]
+    enum MyEnum {
+        A(String),
+        B { value: u32, is_something: bool },
+    }
+
+    let value = MyEnum::B {
+        value: 12,
+        is_something: false,
+    };
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(
+        serialized,
+        r#"{"inner":{"is_something":false,"value":12},"type":"B"}"#
+    );
+
+    let deserialized = MyEnum::deserialize_from_json(&serialized).unwrap();
 
     assert_eq!(deserialized, value)
 }

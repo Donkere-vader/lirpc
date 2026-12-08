@@ -22,7 +22,10 @@ use crate::codegen::{
 };
 
 pub fn gen_class_methods_for_enum(enm: &EnumDefinition) -> Vec<ClassMethod> {
-    let mut methods = vec![gen_constructor_method_for_enum(enm)];
+    let mut methods = vec![
+        gen_constructor_method_for_enum(enm),
+        gen_to_json_method_for_num(enm),
+    ];
     methods.append(&mut gen_static_constructors_for_enum(enm));
     methods.append(&mut gen_matching_methods_for_enum(enm));
 
@@ -157,4 +160,42 @@ fn gen_matching_methods_for_enum(enm: &EnumDefinition) -> Vec<ClassMethod> {
         gen_ts_for_match_partial_with_default(enm),
         gen_ts_for_match_partial(enm),
     ]
+}
+
+fn gen_to_json_method_for_num(enm: &EnumDefinition) -> ClassMethod {
+    ClassMethod {
+        visibility: Visibility::Public,
+        r#static: false,
+        ident: "to_json".to_string(),
+        generics: Vec::new(),
+        args: Vec::new(),
+        return_type: Some(Type::Object(vec![
+            ("type".to_string(), true, gen_variant_type(enm)),
+            ("inner".to_string(), true, gen_inner_type(enm)),
+        ])),
+        body: CodeBlock(vec![Statement::ReturnStatement(ReturnStatement {
+            value: ExpressionStatement::NewObject {
+                items: vec![
+                    NewObjectItem::Field(
+                        "type".to_string(),
+                        ExpressionStatement::Property {
+                            name: "variant".to_string(),
+                            on: Box::new(ExpressionStatement::Object {
+                                name: "this".to_string(),
+                            }),
+                        },
+                    ),
+                    NewObjectItem::Field(
+                        "inner".to_string(),
+                        ExpressionStatement::Property {
+                            name: "inner".to_string(),
+                            on: Box::new(ExpressionStatement::Object {
+                                name: "this".to_string(),
+                            }),
+                        },
+                    ),
+                ],
+            },
+        })]),
+    }
 }

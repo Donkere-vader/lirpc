@@ -25,8 +25,12 @@ where
         _state: &S,
     ) -> Result<Self, Self::Error> {
         match &message.payload {
-            Some(LiRpcPayload(payload)) => Ok(Self(M::deserialize_from_buffer(payload)?.1)),
-            None => Ok(Self(M::deserialize_from_buffer(&[])?.1)),
+            Some(LiRpcPayload(payload)) => {
+                Ok(Self(M::deserialize_from_json_value(payload.clone())?))
+            }
+            None => Ok(Self(M::deserialize_from_json_value(
+                serde_json::Value::Null,
+            )?)),
         }
     }
 

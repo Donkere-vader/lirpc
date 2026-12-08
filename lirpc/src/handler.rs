@@ -26,7 +26,7 @@ where
 }
 
 fn build_lirpc_response(message_id: u32, is_ok: bool, payload: impl Translatable) -> LiRpcResponse {
-    let serialized_payload = payload.serialize_to_bytes();
+    let serialized_payload = payload.serialize_to_json_value().ok();
 
     let headers = LiRpcResponseHeaders::new(
         message_id,
@@ -38,7 +38,7 @@ fn build_lirpc_response(message_id: u32, is_ok: bool, payload: impl Translatable
         },
     );
 
-    LiRpcResponse::new(headers, Some(LiRpcPayload::new(serialized_payload)))
+    LiRpcResponse::new(headers, serialized_payload.map(LiRpcPayload))
 }
 
 macro_rules! try_extract {

@@ -73,7 +73,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         }
     });
 
-    let serialize_variants = item.variants.iter().enumerate().map(|(idx, variant)| {
+    let serialize_variants_to_buffer = item.variants.iter().enumerate().map(|(idx, variant)| {
         let variant_ident = &variant.ident;
 
         let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
@@ -126,46 +126,168 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         }
     });
 
-    let deserialize_variants = item.variants.iter().enumerate().map(|(idx, variant)| {
-        let idx: u64 = idx as u64;
+    let deserialize_variants_from_buffer =
+        item.variants.iter().enumerate().map(|(idx, variant)| {
+            let idx: u64 = idx as u64;
+            let variant_ident = &variant.ident;
+
+            let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
+
+            let field_deserializations = match cat_fields {
+                CategorizedFields::NamedFields(items) => {
+                    let per_field = items.iter().map(|(ident, ty)| {
+                        quote! { #ident: {
+                            let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
+                            buffer = lirpc::transportable::forward_buffer(buffer, read)?;
+
+                            value
+                        } }
+                    });
+
+                    quote! { { #(#per_field),* } }
+                }
+                CategorizedFields::UnnamedFields(items) => {
+                    let per_field = items.iter().map(|ty| {
+                        quote! { {
+                             let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
+                             buffer = lirpc::transportable::forward_buffer(buffer, read)?;
+
+                             value
+                        } }
+                    });
+
+                    quote! { ( #(#per_field),* ) }
+                }
+            };
+
+            quote! {
+                #idx => {
+                    let mut read = 0;
+
+                    let me = Self::#variant_ident #field_deserializations;
+
+                    Ok((read, me))
+                }
+            }
+        });
+
+    let serialize_variants_to_json = item.variants.iter().map(|variant| {
         let variant_ident = &variant.ident;
 
         let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
 
-        let field_deserializations = match cat_fields {
+        let field_unpacking = match &cat_fields {
             CategorizedFields::NamedFields(items) => {
-                let per_field = items.iter().map(|(ident, ty)| {
-                    quote! { #ident: {
-                        let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
-                        buffer = lirpc::transportable::forward_buffer(buffer, read)?;
+                let identifiers = items.iter().map(|(ident, _ty)| quote! { #ident });
 
-                        value
-                    } }
-                });
-
-                quote! { { #(#per_field),* } }
+                quote! { { #(#identifiers),* } }
             }
             CategorizedFields::UnnamedFields(items) => {
-                let per_field = items.iter().map(|ty| {
-                    quote! { {
-                         let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
-                         buffer = lirpc::transportable::forward_buffer(buffer, read)?;
+                let identifiers = items
+                    .iter()
+                    .enumerate()
+                    .map(|(idx, _ty)| format_ident!("a{idx}"));
 
-                         value
-                    } }
-                });
+                quote! { ( #(#identifiers),* ) }
+            }
+        };
 
-                quote! { ( #(#per_field),* ) }
+        let field_serializations = match &cat_fields {
+            CategorizedFields::NamedFields(items) => {
+                let per_field = items
+                    .iter()
+                    .map(|(ident, ty)| {
+                        quote! {
+                            (stringify!(#ident).to_string(), #ty::serialize_to_json_value(#ident)?)
+                        }
+                    })
+                    .collect::<Vec<proc_macro2::TokenStream>>();
+
+                quote! {
+                    lirpc::reexports::serde_json::Value::Object(lirpc::reexports::serde_json::Map::from_iter(
+                        [#(#per_field),*]
+                    ))
+                }
+            }
+            CategorizedFields::UnnamedFields(items) => {
+                let per_field = items
+                    .iter()
+                    .enumerate()
+                    .map(|(idx, ty)| {
+                        let ident = format_ident!("a{idx}");
+                        quote! {
+                            #ty::serialize_to_json_value(#ident)?
+                        }
+                    })
+                    .collect::<Vec<proc_macro2::TokenStream>>();
+
+                quote! {
+                    lirpc::reexports::serde_json::Value::Array(
+                        vec![#(#per_field),*]
+                    )
+                }
             }
         };
 
         quote! {
-            #idx => {
-                let mut read = 0;
+            Self::#variant_ident #field_unpacking => {
+                let serialized_fields = #field_serializations;
 
-                let me = Self::#variant_ident #field_deserializations;
+                let ident = stringify!(#variant_ident);
+                lirpc::reexports::serde_json::json!({ "type": ident, "inner": serialized_fields })
+            }
+        }
+    });
 
-                Ok((read, me))
+    let deserialize_variants_from_json = item.variants.iter().map(|variant| {
+        let variant_ident = &variant.ident;
+
+        let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
+
+        let inner = match &cat_fields {
+            CategorizedFields::NamedFields(_) => quote! {
+                let mut inner = match inner {
+                    lirpc::reexports::serde_json::Value::Object(o) => o,
+                    v => return Err(lirpc::transportable::DeserializationError::UnexpectedValueFound("Object".to_string(), v)),
+                };
+            },
+            CategorizedFields::UnnamedFields(_) => quote! {
+                let mut inner = match inner {
+                    lirpc::reexports::serde_json::Value::Array(a) => a,
+                    v => return Err(lirpc::transportable::DeserializationError::UnexpectedValueFound("Array".to_string(), v)),
+                };
+            },
+        };
+
+        let self_construction = match cat_fields {
+            CategorizedFields::NamedFields(items) => {
+                let fields = items.iter()
+                    .map(|(ident, ty)| quote! {
+                        #ident: #ty::deserialize_from_json_value(inner.remove(stringify!(#ident))
+                            .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#ident).to_string()))?)?
+                    })
+                    .collect::<Vec<proc_macro2::TokenStream>>();
+
+                quote!{ Self::#variant_ident { #(#fields),* } }
+            },
+            CategorizedFields::UnnamedFields(items) => {
+                let fields = items.iter()
+                    .enumerate()
+                    .map(|(idx, ty)| quote! {
+                        #ty::deserialize_from_json_value(inner.pop()
+                            .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#idx).to_string()))?)?
+                    })
+                    .collect::<Vec<proc_macro2::TokenStream>>();
+
+                quote!{ Self::#variant_ident(#(#fields),*) }
+            },
+        };
+
+        quote! {
+            stringify!(#variant_ident) => {
+                #inner
+
+                Ok(#self_construction)
             }
         }
     });
@@ -192,7 +314,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         impl #gs_with_clauses lirpc::transportable::Transportable for #name #gs {
             fn serialize_to_buffer(&self, buffer: &mut Vec<u8>) -> usize {
                 match self {
-                    #(#serialize_variants),*
+                    #(#serialize_variants_to_buffer),*
                 }
             }
 
@@ -203,17 +325,45 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                 buffer = lirpc::transportable::forward_buffer(buffer, read)?;
 
                 match variant_idx {
-                    #(#deserialize_variants),*
+                    #(#deserialize_variants_from_buffer),*
                     _ => Err(lirpc::transportable::DeserializationError::InvalidEnumVariant),
                 }
             }
 
             fn serialize_to_json_value(&self) -> Result<lirpc::reexports::serde_json::Value, lirpc::transportable::SerializationError> {
-                todo!()
+                Ok(match self {
+                    #(#serialize_variants_to_json),*
+                })
             }
 
             fn deserialize_from_json_value(value: lirpc::reexports::serde_json::Value) -> Result<Self, lirpc::transportable::DeserializationError> {
-                todo!()
+                let mut map = match value {
+                    lirpc::reexports::serde_json::Value::Object(map) => map,
+                    v => return Err(lirpc::transportable::DeserializationError::UnexpectedValueFound("Object".to_string(), v)),
+                };
+
+                let tag_type = map
+                    .remove("type")
+                    .ok_or(lirpc::transportable::DeserializationError::MissingField("type".to_string()))?;
+
+                let inner = map
+                    .remove("inner")
+                    .ok_or(lirpc::transportable::DeserializationError::MissingField("inner".to_string()))?;
+
+                let tag_string = match tag_type {
+                    lirpc::reexports::serde_json::Value::String(s) => s,
+                    v => {
+                        return Err(lirpc::transportable::DeserializationError::UnexpectedValueFound(
+                            "String".to_string(),
+                            v,
+                        ));
+                    }
+                };
+
+                match tag_string.as_str() {
+                    #(#deserialize_variants_from_json),*
+                    _ => Err(lirpc::transportable::DeserializationError::InvalidEnumVariant),
+                }
             }
         }
     })

@@ -1,3 +1,5 @@
+use serde_json::json;
+
 use crate::{
     translatable::{Translatable, Type},
     transportable::{DeserializationError, SerializationError, Transportable},
@@ -27,7 +29,11 @@ impl Transportable for LiRpcExtractorError {
     }
 
     fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
-        todo!()
+        Ok(match self {
+            LiRpcExtractorError::DeserializationError(deserialization_error) => {
+                json!({ "code": "DESERIALIZATION_ERROR", "message": format!("{deserialization_error}") })
+            }
+        })
     }
 
     fn deserialize_from_json_value(_json: serde_json::Value) -> Result<Self, DeserializationError> {

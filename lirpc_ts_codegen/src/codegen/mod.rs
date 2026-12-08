@@ -104,34 +104,41 @@ pub fn gen_ts_for_method(name: &str, method: &LiRpcMethodSpec) -> Statement {
         ),
     };
 
-    Statement::FunctionStatement(FunctionStatement {
-        r#async: true,
-        name: name.to_string(),
-        args,
-        generics: vec![Generic("F".to_string())],
-        body: CodeBlock(vec![Statement::ReturnStatement(ReturnStatement {
-            value: ExpressionStatement::Await {
-                on: Box::new(ExpressionStatement::MemberInvocation {
-                    name: "call".to_string(),
-                    on: Box::new(ExpressionStatement::Object {
-                        name: "client".to_string(),
+    Statement::ExportStatement(ExportStatement {
+        default: false,
+        inner: Box::new(Statement::FunctionStatement(FunctionStatement {
+            r#async: true,
+            name: name.to_string(),
+            args,
+            generics: vec![Generic("F".to_string())],
+            body: CodeBlock(vec![Statement::ReturnStatement(ReturnStatement {
+                value: ExpressionStatement::Await {
+                    on: Box::new(ExpressionStatement::MemberInvocation {
+                        name: "call".to_string(),
+                        on: Box::new(ExpressionStatement::Object {
+                            name: "client".to_string(),
+                        }),
+                        parameters: vec![
+                            ExpressionStatement::ConstantString(name.to_string()),
+                            ExpressionStatement::MemberInvocation {
+                                name: "to_json".to_string(),
+                                on: Box::new(ExpressionStatement::Object {
+                                    name: "payload".to_string(),
+                                }),
+                                parameters: Vec::new(),
+                            },
+                        ],
                     }),
-                    parameters: vec![
-                        ExpressionStatement::ConstantString(name.to_string()),
-                        ExpressionStatement::Object {
-                            name: "payload".to_string(),
-                        },
-                    ],
-                }),
+                },
+            })]),
+            returns: match &method.returns {
+                Type::Unit => None,
+                ty => Some(TsType::Class(
+                    "Promise".to_string(),
+                    vec![rust_type_to_ts_type(ty)],
+                )),
             },
-        })]),
-        returns: match &method.returns {
-            Type::Unit => None,
-            ty => Some(TsType::Class(
-                "Promise".to_string(),
-                vec![rust_type_to_ts_type(ty)],
-            )),
-        },
+        })),
     })
 }
 
