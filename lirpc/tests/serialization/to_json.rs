@@ -158,3 +158,41 @@ fn test_serialization_of_custom_enum_from_and_to_json_02() {
 
     assert_eq!(deserialized, value)
 }
+
+#[test]
+fn test_serialization_of_custom_struct_from_and_to_json_01() {
+    #[derive(LiRpcType, PartialEq, Eq, Debug)]
+    struct MyStruct(String);
+
+    let value = MyStruct("Hello, world!".to_string());
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"["Hello, world!"]"#);
+
+    let deserialized = MyStruct::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
+}
+
+#[test]
+fn test_serialization_of_custom_struct_from_and_to_json_02() {
+    #[derive(LiRpcType, PartialEq, Eq, Debug)]
+    struct MyStruct {
+        value: u32,
+        is_value: bool,
+    }
+
+    let value = MyStruct {
+        value: 12,
+        is_value: false,
+    };
+
+    let serialized = value.serialize_to_json().unwrap();
+
+    assert_eq!(serialized, r#"{"is_value":false,"value":12}"#);
+
+    let deserialized = MyStruct::deserialize_from_json(&serialized).unwrap();
+
+    assert_eq!(deserialized, value)
+}
