@@ -29,7 +29,7 @@ chrono = { version = "0.4.45", features = ["serde"], optional = true }
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
-lirpc_macros = { path = "../lirpc_macros", version = "0.3.0-rc1" }
+lirpc_macros = { path = "../lirpc_macros", version = "0.3.0-rc2" }
 
 # for the examples
 tracing-subscriber = "0.3.22"
