@@ -30,14 +30,18 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
                 (
                     "type".to_string(),
                     true,
-                    TsType::SpecificString("some".to_string()),
+                    TsType::SpecificString("Some".to_string()),
                 ),
-                ("inner".to_string(), true, rust_type_to_ts_type(inner)),
+                (
+                    "inner".to_string(),
+                    true,
+                    TsType::Array(Box::new(rust_type_to_ts_type(inner))),
+                ),
             ])),
             vec![TsType::Object(vec![(
                 "type".to_string(),
                 true,
-                TsType::SpecificString("none".to_string()),
+                TsType::SpecificString("None".to_string()),
             )])],
         ),
         Type::Result(ok, err) => TsType::Union(
@@ -45,17 +49,25 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
                 (
                     "type".to_string(),
                     true,
-                    TsType::SpecificString("ok".to_string()),
+                    TsType::SpecificString("Ok".to_string()),
                 ),
-                ("inner".to_string(), true, rust_type_to_ts_type(ok)),
+                (
+                    "inner".to_string(),
+                    true,
+                    TsType::Array(Box::new(rust_type_to_ts_type(ok))),
+                ),
             ])),
             vec![TsType::Object(vec![
                 (
                     "type".to_string(),
                     true,
-                    TsType::SpecificString("err".to_string()),
+                    TsType::SpecificString("Err".to_string()),
                 ),
-                ("inner".to_string(), true, rust_type_to_ts_type(err)),
+                (
+                    "inner".to_string(),
+                    true,
+                    TsType::Array(Box::new(rust_type_to_ts_type(err))),
+                ),
             ])],
         ),
         Type::HashMap(t1, t2) | Type::BTreeMap(t1, t2) => TsType::Class(

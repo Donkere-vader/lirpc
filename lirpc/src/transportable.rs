@@ -290,9 +290,9 @@ where
     fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
         match self {
             Ok(inner) => Ok(serde_json::to_value(
-                json!({ "type": "ok", "inner": inner.serialize_to_json_value()? }),
+                json!({ "type": "Ok", "inner": [inner.serialize_to_json_value()?] }),
             )?),
-            Err(inner) => Ok(json!({ "type": "err", "inner": inner.serialize_to_json_value()? })),
+            Err(inner) => Ok(json!({ "type": "Err", "inner": [inner.serialize_to_json_value()?] })),
         }
     }
 
@@ -323,8 +323,22 @@ where
             .ok_or(DeserializationError::MissingField("inner".to_string()))?;
 
         match key.as_str() {
-            "ok" => Ok(Self::Ok(T::deserialize_from_json_value(inner)?)),
-            "err" => Ok(Self::Err(E::deserialize_from_json_value(inner)?)),
+            "Ok" => Ok(Self::Ok(
+                <Vec<T>>::deserialize_from_json_value(inner.clone())?
+                    .pop()
+                    .ok_or(DeserializationError::UnexpectedValueFound(
+                        "Array[T]".to_string(),
+                        inner,
+                    ))?,
+            )),
+            "Err" => Ok(Self::Err(
+                <Vec<E>>::deserialize_from_json_value(inner.clone())?
+                    .pop()
+                    .ok_or(DeserializationError::UnexpectedValueFound(
+                        "Array[E]".to_string(),
+                        inner,
+                    ))?,
+            )),
             _ => Err(DeserializationError::InvalidEnumVariant),
         }
     }
@@ -358,9 +372,9 @@ where
     fn serialize_to_json_value(&self) -> Result<serde_json::Value, SerializationError> {
         match self {
             Some(inner) => Ok(serde_json::to_value(
-                json!({ "type": "some", "inner": inner.serialize_to_json_value()? }),
+                json!({ "type": "Some", "inner": [inner.serialize_to_json_value()?] }),
             )?),
-            None => Ok(json!({ "type": "none" })),
+            None => Ok(json!({ "type": "None", "inner": [] })),
         }
     }
 
@@ -387,11 +401,18 @@ where
         };
 
         match key.as_str() {
-            "some" => match object.remove("inner") {
-                Some(v) => Ok(Self::Some(T::deserialize_from_json_value(v)?)),
+            "Some" => match object.remove("inner") {
+                Some(v) => Ok(Self::Some(
+                    <Vec<T>>::deserialize_from_json_value(v.clone())?
+                        .pop()
+                        .ok_or(DeserializationError::UnexpectedValueFound(
+                            "Array[T]".to_string(),
+                            v,
+                        ))?,
+                )),
                 None => Err(DeserializationError::MissingField("inner".to_string())),
             },
-            "none" => Ok(Self::None),
+            "None" => Ok(Self::None),
             _ => Err(DeserializationError::InvalidEnumVariant),
         }
     }

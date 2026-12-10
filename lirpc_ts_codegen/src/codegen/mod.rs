@@ -96,13 +96,14 @@ pub fn gen_ts_for_method(name: &str, method: &LiRpcMethodSpec) -> Statement {
         ),
     )];
 
-    match method.messages.as_slice() {
-        [] => {}
+    let has_payload = match method.messages.as_slice() {
+        [] => false,
         [message] => {
             args.push((
                 AssignTo::Ident("payload".to_string()),
                 rust_type_to_ts_type(message),
             ));
+            true
         }
         messages => panic!(
             "method '{name}' has {} messages, but codegen only supports methods with 0 or 1 messages",
@@ -126,8 +127,12 @@ pub fn gen_ts_for_method(name: &str, method: &LiRpcMethodSpec) -> Statement {
                         }),
                         parameters: vec![
                             ExpressionStatement::ConstantString(name.to_string()),
-                            ExpressionStatement::Object {
-                                name: "payload".to_string(),
+                            if has_payload {
+                                ExpressionStatement::Object {
+                                    name: "payload".to_string(),
+                                }
+                            } else {
+                                ExpressionStatement::NewArray { items: Vec::new() }
                             },
                         ],
                     }),

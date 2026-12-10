@@ -93,7 +93,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
                 .map(|(ident, ty)| {
                     quote! {
                         #ident: {
-                            let (extra_read, val) = #ty::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
+                            let (extra_read, val) = <#ty as lirpc::transportable::Transportable>::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
                             read += extra_read;
                             val
                         }
@@ -108,7 +108,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
                 .map(|ty| {
                     quote! {
                         {
-                            let (extra_read, val) = #ty::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
+                            let (extra_read, val) = <#ty as lirpc::transportable::Transportable>::deserialize_from_buffer(buffer.get(read..).ok_or(lirpc::transportable::DeserializationError::UnexpectedEndOfBytes)?)?;
                             read += extra_read;
                             val
                         }
@@ -122,7 +122,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
     let field_serialization_to_json = match &cat_fields {
         CategorizedFields::NamedFields(items) => {
             let fields = items.iter().map(
-                |(ident, ty)| quote! { stringify!(#ident): #ty::serialize_to_json_value(&self.#ident)? },
+                |(ident, ty)| quote! { stringify!(#ident): <#ty as lirpc::transportable::Transportable>::serialize_to_json_value(&self.#ident)? },
             );
 
             quote! { lirpc::reexports::serde_json::json!({ #(#fields),* }) }
@@ -130,7 +130,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
         CategorizedFields::UnnamedFields(items) => {
             let fields = items.iter().enumerate().map(|(idx, ty)| {
                 let index = Index::from(idx);
-                quote! { #ty::serialize_to_json_value(&self.#index)? }
+                quote! { <#ty as lirpc::transportable::Transportable>::serialize_to_json_value(&self.#index)? }
             });
 
             quote! { lirpc::reexports::serde_json::json!([ #(#fields),* ]) }
@@ -140,7 +140,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
     let field_deserialization_to_json = match &cat_fields {
         CategorizedFields::NamedFields(items) => {
             let fields = items.iter().map(
-                |(ident, ty)| quote! { #ident: #ty::deserialize_from_json_value(
+                |(ident, ty)| quote! { #ident: <#ty as lirpc::transportable::Transportable>::deserialize_from_json_value(
                     map.remove(stringify!(#ident))
                         .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#ident).to_string()))?
                 )? },
@@ -158,7 +158,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
         CategorizedFields::UnnamedFields(items) => {
             let fields = items.iter().enumerate().map(|(idx, ty)| {
                 quote! {
-                    #ty::deserialize_from_json_value(array.pop()
+                    <#ty as lirpc::transportable::Transportable>::deserialize_from_json_value(array.pop()
                         .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#idx).to_string()))?)?
                 }
             });

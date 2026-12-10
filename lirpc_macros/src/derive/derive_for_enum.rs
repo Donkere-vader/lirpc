@@ -145,7 +145,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                 CategorizedFields::NamedFields(items) => {
                     let per_field = items.iter().map(|(ident, ty)| {
                         quote! { #ident: {
-                            let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
+                            let (read, value) =  <#ty as lirpc::transportable::Transportable>::deserialize_from_buffer(buffer)?;
                             buffer = lirpc::transportable::forward_buffer(buffer, read)?;
 
                             value
@@ -157,7 +157,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                 CategorizedFields::UnnamedFields(items) => {
                     let per_field = items.iter().map(|ty| {
                         quote! { {
-                             let (read, value) =  #ty::deserialize_from_buffer(buffer)?;
+                             let (read, value) =  <#ty as lirpc::transportable::Transportable>::deserialize_from_buffer(buffer)?;
                              buffer = lirpc::transportable::forward_buffer(buffer, read)?;
 
                              value
@@ -206,7 +206,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                     .iter()
                     .map(|(ident, ty)| {
                         quote! {
-                            (stringify!(#ident).to_string(), #ty::serialize_to_json_value(#ident)?)
+                            (stringify!(#ident).to_string(), <#ty as lirpc::transportable::Transportable>::serialize_to_json_value(#ident)?)
                         }
                     })
                     .collect::<Vec<proc_macro2::TokenStream>>();
@@ -224,7 +224,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                     .map(|(idx, ty)| {
                         let ident = format_ident!("a{idx}");
                         quote! {
-                            #ty::serialize_to_json_value(#ident)?
+                            <#ty as lirpc::transportable::Transportable>::serialize_to_json_value(#ident)?
                         }
                     })
                     .collect::<Vec<proc_macro2::TokenStream>>();
@@ -271,7 +271,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
             CategorizedFields::NamedFields(items) => {
                 let fields = items.iter()
                     .map(|(ident, ty)| quote! {
-                        #ident: #ty::deserialize_from_json_value(inner.remove(stringify!(#ident))
+                        #ident: <#ty as lirpc::transportable::Transportable>::deserialize_from_json_value(inner.remove(stringify!(#ident))
                             .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#ident).to_string()))?)?
                     })
                     .collect::<Vec<proc_macro2::TokenStream>>();
@@ -282,7 +282,7 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
                 let fields = items.iter()
                     .enumerate()
                     .map(|(idx, ty)| quote! {
-                        #ty::deserialize_from_json_value(inner.pop()
+                        <#ty as lirpc::transportable::Transportable>::deserialize_from_json_value(inner.pop()
                             .ok_or(lirpc::transportable::DeserializationError::MissingField(stringify!(#idx).to_string()))?)?
                     })
                     .collect::<Vec<proc_macro2::TokenStream>>();
