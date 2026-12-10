@@ -292,7 +292,7 @@ where
             Ok(inner) => Ok(serde_json::to_value(
                 json!({ "type": "ok", "inner": inner.serialize_to_json_value()? }),
             )?),
-            Err(inner) => Ok(json!({ "type": "none", "inner": inner.serialize_to_json_value()? })),
+            Err(inner) => Ok(json!({ "type": "err", "inner": inner.serialize_to_json_value()? })),
         }
     }
 
