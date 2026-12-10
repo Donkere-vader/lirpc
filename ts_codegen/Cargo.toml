@@ -1,6 +1,6 @@
 [package]
 name = "ts_codegen"
-version = "0.3.0-rc2"
+version = "0.3.0-rc3"
 edition = "2024"
 license-file = "../LICENSE"
 repository = "https://codeberg.org/donkere-vader/lirpc"
