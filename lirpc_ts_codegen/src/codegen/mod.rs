@@ -126,12 +126,8 @@ pub fn gen_ts_for_method(name: &str, method: &LiRpcMethodSpec) -> Statement {
                         }),
                         parameters: vec![
                             ExpressionStatement::ConstantString(name.to_string()),
-                            ExpressionStatement::MemberInvocation {
-                                name: "to_json".to_string(),
-                                on: Box::new(ExpressionStatement::Object {
-                                    name: "payload".to_string(),
-                                }),
-                                parameters: Vec::new(),
+                            ExpressionStatement::Object {
+                                name: "payload".to_string(),
                             },
                         ],
                     }),
