@@ -13,7 +13,7 @@ pub enum LiRpcExtractorError {
 
 impl Translatable for LiRpcExtractorError {
     fn get_type() -> Type {
-        Type::TypeRef("LiRpcExtractorError".to_string())
+        Type::TypeRef("LiRpcExtractorError".to_string(), Vec::new())
     }
 }
 

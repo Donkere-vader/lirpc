@@ -85,7 +85,18 @@ impl RustCodeGen {
 
     fn type_to_tokens(ty: &Type) -> TokenStream {
         match ty {
-            Type::TypeRef(name) | Type::Generic(name) => {
+            Type::TypeRef(name, generics) => {
+                let ident = format_ident!("{name}");
+
+                if generics.is_empty() {
+                    quote! { #ident }
+                } else {
+                    let gs = generics.iter().map(Self::type_to_tokens);
+
+                    quote! { #ident<#(#gs),*> }
+                }
+            }
+            Type::Generic(name) => {
                 let ident = format_ident!("{name}");
                 quote! { #ident }
             }

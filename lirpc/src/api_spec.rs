@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, iter::once};
 
 use serde::{Deserialize, Serialize};
 
@@ -54,7 +54,9 @@ impl ApiSpec {
 
     fn get_type_refs_from_type(ty: &Type) -> Vec<&str> {
         match ty {
-            Type::TypeRef(type_ref) => vec![type_ref.as_str()],
+            Type::TypeRef(type_ref, generics) => once(type_ref.as_str())
+                .chain(generics.iter().flat_map(Self::get_type_refs_from_type))
+                .collect(),
             Type::Option(ty) | Type::Box(ty) | Type::Vec(ty) => Self::get_type_refs_from_type(ty),
             Type::Result(ty1, ty2) | Type::HashMap(ty1, ty2) => {
                 let mut combined = Self::get_type_refs_from_type(ty1);
@@ -123,7 +125,7 @@ mod tests {
                     messages: vec![],
                     returns: Type::Result(
                         Box::new(Type::I128),
-                        Box::new(Type::TypeRef("Error".to_string())),
+                        Box::new(Type::TypeRef("Error".to_string(), vec![])),
                     ),
                 },
             )]),

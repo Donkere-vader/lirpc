@@ -5,7 +5,7 @@ use crate::transportable::Transportable;
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Type {
-    TypeRef(String),
+    TypeRef(String, Vec<Type>),
     Generic(String),
     Box(Box<Type>),
     Vec(Box<Type>),

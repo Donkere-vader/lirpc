@@ -60,7 +60,7 @@ impl TypeScriptCodeGen {
     fn generate_type_definition_statements(spec: &ApiSpec) -> Vec<Statement> {
         spec.types
             .values()
-            .map(|ty| gen_ts_for_type_definition(ty, false))
+            .map(gen_ts_for_type_definition)
             .collect()
     }
 

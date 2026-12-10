@@ -26,6 +26,7 @@ pub mod type_definition;
 pub mod while_statement;
 
 #[derive(Debug)]
+#[allow(clippy::large_enum_variant)]
 pub enum Statement {
     ImportStatement(ImportStatement),
     If(IfStatement),

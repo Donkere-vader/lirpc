@@ -97,8 +97,8 @@ fn test_greeter_api_spec() {
         BTreeMap::from([(
             "greet".to_string(),
             LiRpcMethodSpec {
-                messages: vec![Type::TypeRef("GreetingRequest".to_string())],
-                returns: Type::TypeRef("GreetingResponse".to_string()),
+                messages: vec![Type::TypeRef("GreetingRequest".to_string(), Vec::new())],
+                returns: Type::TypeRef("GreetingResponse".to_string(), Vec::new()),
             },
         )]),
         BTreeMap::from([
@@ -195,10 +195,10 @@ fn test_auth_like_api_spec() {
             (
                 "login".to_string(),
                 LiRpcMethodSpec {
-                    messages: vec![Type::TypeRef("AuthMessage".to_string())],
+                    messages: vec![Type::TypeRef("AuthMessage".to_string(), Vec::new())],
                     returns: Type::Result(
                         Box::new(Type::Unit),
-                        Box::new(Type::TypeRef("MyError".to_string())),
+                        Box::new(Type::TypeRef("MyError".to_string(), Vec::new())),
                     ),
                 },
             ),
@@ -206,7 +206,7 @@ fn test_auth_like_api_spec() {
                 "protected_function".to_string(),
                 LiRpcMethodSpec {
                     messages: vec![],
-                    returns: Type::TypeRef("SecretMessage".to_string()),
+                    returns: Type::TypeRef("SecretMessage".to_string(), Vec::new()),
                 },
             ),
         ]),

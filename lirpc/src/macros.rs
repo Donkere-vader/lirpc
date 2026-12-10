@@ -97,7 +97,7 @@ macro_rules! handlers {
 
 #[macro_export]
 macro_rules! types {
-    ($($t:ident),*) => {
+    ($($t:ty),*) => {
         vec![$((
             stringify!($t).to_string(),
             <$t as lirpc::lirpc_type::LiRpcType>::translate()

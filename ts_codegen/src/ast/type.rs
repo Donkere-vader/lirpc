@@ -20,8 +20,9 @@ pub enum Type {
     Tuple(Vec<Type>),
     /// An object consisting of different `(key, required, type)`
     Object(Vec<(String, bool, Type)>),
+    Map(Box<Type>, Box<Type>),
     /// A reference to another type defined by the user
-    TypeRef(String),
+    TypeRef(String, Vec<Type>),
     Function {
         args: Vec<(AssignTo, Type)>,
         return_type: Box<Type>,
@@ -68,7 +69,24 @@ impl ToTS for Type {
                     .collect::<Vec<String>>()
                     .join("; ")
             ),
-            Self::TypeRef(ident) => ident.to_string(),
+            Self::Map(k, v) => {
+                format!("{{ [key: {}]: {} }}", k.to_typescript(), v.to_typescript(),)
+            }
+            Self::TypeRef(ident, generics) => format!(
+                "{ident}{}",
+                if generics.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        "<{}>",
+                        generics
+                            .iter()
+                            .map(Type::to_typescript)
+                            .collect::<Vec<String>>()
+                            .join(", ")
+                    )
+                }
+            ),
             Self::Function { args, return_type } => {
                 format!(
                     "({}) => {}",

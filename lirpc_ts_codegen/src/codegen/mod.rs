@@ -6,59 +6,65 @@ use lirpc::{
 use ts_codegen::ast::{
     Generic,
     assign_to::AssignTo,
-    class::ClassDefinition,
     code_block::CodeBlock,
     statement::{
         Statement, export_statement::ExportStatement, expression_statement::ExpressionStatement,
         function_statement::FunctionStatement, return_statement::ReturnStatement,
         type_definition::TypeDefinitionStatement,
     },
-    r#type::Type as TsType,
+    r#type::Type::{self as TsType},
 };
 
-use crate::codegen::{
-    class_members::gen_class_members_for_enum, class_methods::gen_class_methods_for_enum,
-    util::rust_type_to_ts_type,
-};
+use crate::codegen::util::{rust_type_to_ts_type, variant_to_inner_type};
 
-mod class_members;
-mod class_methods;
-mod matching_methods;
 mod util;
 
 /// Convert a `TypeDefinition` to the contents
 /// of a typescript file describing that type in TypeScript.
-pub(crate) fn gen_ts_for_type_definition(
-    type_definition: &TypeDefinition,
-    default_export: bool,
-) -> Statement {
+pub(crate) fn gen_ts_for_type_definition(type_definition: &TypeDefinition) -> Statement {
     match type_definition {
-        TypeDefinition::Enum(enm) => gen_ts_for_enum(enm, default_export),
-        TypeDefinition::Struct(strct) => gen_ts_for_struct(strct, default_export),
+        TypeDefinition::Enum(enm) => gen_ts_for_enum(enm),
+        TypeDefinition::Struct(strct) => gen_ts_for_struct(strct),
     }
 }
 
 /// Convert a `EnumDefinition` to the contents
 /// of a typescript file describing that enum in TypeScript.
-pub(crate) fn gen_ts_for_enum(enm: &EnumDefinition, default_export: bool) -> Statement {
+pub(crate) fn gen_ts_for_enum(enm: &EnumDefinition) -> Statement {
+    let mut variants_as_object = enm
+        .variants
+        .iter()
+        .map(|v| {
+            TsType::Object(vec![
+                (
+                    "type".to_string(),
+                    true,
+                    TsType::SpecificString(v.ident.to_string()),
+                ),
+                ("inner".to_string(), true, variant_to_inner_type(v)),
+            ])
+        })
+        .collect::<Vec<_>>();
+
     Statement::ExportStatement(ExportStatement {
-        default: default_export,
-        inner: Box::new(Statement::ClassDefinition(ClassDefinition {
-            ident: enm.ident.to_string(),
-            generics: enm
-                .generics
-                .iter()
-                .map(|g| Generic(g.to_string()))
-                .collect::<Vec<Generic>>(),
-            class_members: gen_class_members_for_enum(enm),
-            methods: gen_class_methods_for_enum(enm),
+        default: false,
+        inner: Box::new(Statement::TypeDefinition(TypeDefinitionStatement {
+            name: enm.ident.to_string(),
+            r#type: match variants_as_object
+                .pop()
+                .map(|first| TsType::Union(Box::new(first), variants_as_object))
+            {
+                Some(union) => union,
+                None => TsType::SpecificString(enm.ident.to_string()),
+            },
+            generics: enm.generics.iter().cloned().map(Generic).collect(),
         })),
     })
 }
 
-pub(crate) fn gen_ts_for_struct(strct: &StructDefinition, default_export: bool) -> Statement {
+pub(crate) fn gen_ts_for_struct(strct: &StructDefinition) -> Statement {
     Statement::ExportStatement(ExportStatement {
-        default: default_export,
+        default: false,
         inner: Box::new(Statement::TypeDefinition(TypeDefinitionStatement {
             name: strct.ident.to_string(),
             r#type: match &strct.fields {
@@ -165,9 +171,9 @@ mod tests {
             Vec::new(),
         );
 
-        let actual = gen_ts_for_enum(&enm, true).to_typescript();
+        let actual = gen_ts_for_enum(&enm).to_typescript();
 
-        assert_str_eq!(&actual, include_str!("test_results/basic_enum.ts"))
+        assert_str_eq!(&actual, include_str!("test_results/basic_enum.ts").trim())
     }
 
     #[test]
@@ -181,11 +187,11 @@ mod tests {
             Vec::new(),
         );
 
-        let actual = gen_ts_for_enum(&enm, true).to_typescript();
+        let actual = gen_ts_for_enum(&enm).to_typescript();
 
         assert_str_eq!(
             &actual,
-            include_str!("test_results/enum_with_tuple_variant.ts")
+            include_str!("test_results/enum_with_tuple_variant.ts").trim()
         )
     }
 
@@ -206,11 +212,11 @@ mod tests {
             Vec::new(),
         );
 
-        let actual = gen_ts_for_enum(&enm, true).to_typescript();
+        let actual = gen_ts_for_enum(&enm).to_typescript();
 
         assert_str_eq!(
             &actual,
-            include_str!("test_results/enum_with_named_variant_fields.ts")
+            include_str!("test_results/enum_with_named_variant_fields.ts").trim()
         )
     }
 }

@@ -1,5 +1,5 @@
 use proc_macro::TokenStream;
-use quote::quote;
+use quote::{ToTokens, quote};
 use syn::{Index, ItemStruct};
 
 use crate::derive::util::{
@@ -25,7 +25,15 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
         })
         .collect::<Vec<String>>();
 
-    let generics = generic_names.iter().map(|g| quote! { #g.to_string() });
+    let generic_strings = generic_names.iter().map(|g| quote! { #g.to_string() });
+
+    let generic_types = item.generics.params.iter().map(|g| match g {
+        syn::GenericParam::Type(g) => {
+            let ident = &g.ident;
+            quote! { #ident::get_type() }
+        }
+        g => panic!("Unsupported generic type {:?}", g.to_token_stream()),
+    });
 
     let fields = if item.fields.iter().any(|f| f.ident.is_some()) {
         let fs = item.fields.iter().map(|f| {
@@ -173,7 +181,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
                     lirpc::type_definition::StructDefinition {
                         ident: #name_string.to_string(),
                         fields: #fields,
-                        generics: std::vec![#(#generics),*],
+                        generics: std::vec![#(#generic_strings),*],
                     }
                 ))
             }
@@ -181,7 +189,7 @@ pub fn derive_translatable_for_struct(item: ItemStruct) -> TokenStream {
 
         impl #gs_with_clauses lirpc::translatable::Translatable for #name #gs {
             fn get_type() -> lirpc::translatable::Type {
-                lirpc::translatable::Type::TypeRef(#name_string.to_string())
+                lirpc::translatable::Type::TypeRef(#name_string.to_string(), vec![#(#generic_types),*])
             }
         }
 

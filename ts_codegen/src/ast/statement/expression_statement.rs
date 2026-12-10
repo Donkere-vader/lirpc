@@ -1,5 +1,5 @@
 use crate::{
-    ast::{assign_to::AssignTo, code_block::CodeBlock, r#type::Type},
+    ast::{Generic, assign_to::AssignTo, code_block::CodeBlock, r#type::Type},
     to_ts::ToTS,
 };
 
@@ -54,18 +54,18 @@ pub enum NewObjectItem {
 }
 
 #[derive(Debug)]
-pub enum InlineFunctionBody {
+pub enum AnonymousFunctionBody {
     CodeBlock(CodeBlock),
     ExpressionStatement(Box<ExpressionStatement>),
 }
 
-impl ToTS for InlineFunctionBody {
+impl ToTS for AnonymousFunctionBody {
     fn to_typescript(&self) -> String {
         match self {
-            InlineFunctionBody::CodeBlock(code_block) => {
+            AnonymousFunctionBody::CodeBlock(code_block) => {
                 format!("{{ {} }}", code_block.to_typescript())
             }
-            InlineFunctionBody::ExpressionStatement(expression_statement) => {
+            AnonymousFunctionBody::ExpressionStatement(expression_statement) => {
                 expression_statement.to_typescript()
             }
         }
@@ -112,10 +112,12 @@ pub enum ExpressionStatement {
     NewObject {
         items: Vec<NewObjectItem>,
     },
-    InlineFunctionDefinition {
+    NewAnonymousFunction {
+        r#async: bool,
+        generics: Vec<Generic>,
         args: Vec<(AssignTo, Type)>,
         return_type: Option<Type>,
-        code: InlineFunctionBody,
+        body: AnonymousFunctionBody,
     },
     SpreadOperator {
         on: Box<ExpressionStatement>,
@@ -177,12 +179,27 @@ impl ToTS for ExpressionStatement {
                     .collect::<Vec<String>>()
                     .join(", ")
             ),
-            Self::InlineFunctionDefinition {
+            Self::NewAnonymousFunction {
+                r#async,
                 args,
-                return_type,
-                code,
+                generics,
+                body: code,
+                return_type: returns,
             } => format!(
-                "({}){} => {}",
+                "{}{}({}){} => {}",
+                if *r#async { "async " } else { "" },
+                if !generics.is_empty() {
+                    format!(
+                        "<{}>",
+                        generics
+                            .iter()
+                            .map(Generic::to_typescript)
+                            .collect::<Vec<String>>()
+                            .join(", ")
+                    )
+                } else {
+                    "".to_string()
+                },
                 args.iter()
                     .map(|(assign_to, t)| format!(
                         "{}: {}",
@@ -191,7 +208,7 @@ impl ToTS for ExpressionStatement {
                     ))
                     .collect::<Vec<String>>()
                     .join(", "),
-                match return_type {
+                match returns {
                     Some(rt) => format!(": {}", rt.to_typescript()),
                     None => String::new(),
                 },
@@ -239,12 +256,13 @@ fn on_to_ts(on: &ExpressionStatement) -> String {
 mod tests {
     use crate::{
         ast::{
+            Generic,
             assign_to::AssignTo,
             code_block::CodeBlock,
             statement::{
                 Statement,
                 expression_statement::{
-                    ExpressionStatement, InfixOperator, InlineFunctionBody, NewObjectItem,
+                    AnonymousFunctionBody, ExpressionStatement, InfixOperator, NewObjectItem,
                 },
                 return_statement::ReturnStatement,
             },
@@ -400,10 +418,12 @@ mod tests {
 
     #[test]
     fn test_empty_inline_function_definition_to_typescript() {
-        let expression = ExpressionStatement::InlineFunctionDefinition {
+        let expression = ExpressionStatement::NewAnonymousFunction {
+            r#async: false,
             args: Vec::new(),
+            generics: Vec::new(),
             return_type: None,
-            code: InlineFunctionBody::CodeBlock(CodeBlock(Vec::new())),
+            body: AnonymousFunctionBody::CodeBlock(CodeBlock(Vec::new())),
         };
 
         let actual = expression.to_typescript();
@@ -413,10 +433,14 @@ mod tests {
 
     #[test]
     fn test_simple_return_inline_function_definition_to_typescript() {
-        let expression = ExpressionStatement::InlineFunctionDefinition {
+        let expression = ExpressionStatement::NewAnonymousFunction {
+            r#async: false,
             args: Vec::new(),
             return_type: None,
-            code: InlineFunctionBody::ExpressionStatement(Box::new(ExpressionStatement::Undefined)),
+            generics: Vec::new(),
+            body: AnonymousFunctionBody::ExpressionStatement(Box::new(
+                ExpressionStatement::Undefined,
+            )),
         };
 
         let actual = expression.to_typescript();
@@ -426,10 +450,15 @@ mod tests {
 
     #[test]
     fn test_elaborate_inline_function_definition_to_typescript() {
-        let expression = ExpressionStatement::InlineFunctionDefinition {
-            args: vec![(AssignTo::Ident("a".to_string()), Type::String)],
+        let expression = ExpressionStatement::NewAnonymousFunction {
+            r#async: false,
+            args: vec![(
+                AssignTo::Ident("a".to_string()),
+                Type::Generic(Generic("T".to_string())),
+            )],
+            generics: vec![Generic("T".to_string())],
             return_type: Some(Type::Boolean),
-            code: InlineFunctionBody::CodeBlock(CodeBlock(vec![Statement::ReturnStatement(
+            body: AnonymousFunctionBody::CodeBlock(CodeBlock(vec![Statement::ReturnStatement(
                 ReturnStatement {
                     value: ExpressionStatement::InfixOperation {
                         left: Box::new(ExpressionStatement::Object {
@@ -448,7 +477,7 @@ mod tests {
 
         assert_eq!(
             actual,
-            "(a: string): boolean => { return a === \"hello there\"; }"
+            "<T>(a: T): boolean => { return a === \"hello there\"; }"
         )
     }
 

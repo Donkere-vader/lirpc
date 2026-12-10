@@ -44,8 +44,8 @@ fn test_greeter_server() {
             BTreeMap::from([(
                 "greet".to_string(),
                 LiRpcMethodSpec {
-                    messages: vec![Type::TypeRef("Greeting".to_string())],
-                    returns: Type::TypeRef("Response".to_string()),
+                    messages: vec![Type::TypeRef("Greeting".to_string(), Vec::new())],
+                    returns: Type::TypeRef("Response".to_string(), Vec::new()),
                 }
             )]),
             BTreeMap::from([
