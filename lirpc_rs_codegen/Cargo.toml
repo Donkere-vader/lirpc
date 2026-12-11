@@ -7,7 +7,7 @@ repository.workspace = true
 description = "A crate for generating the LiRPC client library"
 
 [dependencies]
-lirpc = { path = "../lirpc", version = "0.3.0-rc4" }
+lirpc = { path = "../lirpc", version = "0.3.0-rc5" }
 prettyplease = "0.2.37"
 proc-macro2 = "1.0.106"
 quote = "1.0.46"
