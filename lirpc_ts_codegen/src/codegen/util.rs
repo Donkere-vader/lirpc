@@ -35,14 +35,17 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
                 (
                     "inner".to_string(),
                     true,
-                    TsType::Array(Box::new(rust_type_to_ts_type(inner))),
+                    TsType::Tuple(vec![rust_type_to_ts_type(inner)]),
                 ),
             ])),
-            vec![TsType::Object(vec![(
-                "type".to_string(),
-                true,
-                TsType::SpecificString("None".to_string()),
-            )])],
+            vec![TsType::Object(vec![
+                (
+                    "type".to_string(),
+                    true,
+                    TsType::SpecificString("None".to_string()),
+                ),
+                ("inner".to_string(), true, TsType::Tuple(vec![])),
+            ])],
         ),
         Type::Result(ok, err) => TsType::Union(
             Box::new(TsType::Object(vec![
@@ -54,7 +57,7 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
                 (
                     "inner".to_string(),
                     true,
-                    TsType::Array(Box::new(rust_type_to_ts_type(ok))),
+                    TsType::Tuple(vec![rust_type_to_ts_type(ok)]),
                 ),
             ])),
             vec![TsType::Object(vec![
@@ -66,7 +69,7 @@ pub fn rust_type_to_ts_type(rust_type: &Type) -> TsType {
                 (
                     "inner".to_string(),
                     true,
-                    TsType::Array(Box::new(rust_type_to_ts_type(err))),
+                    TsType::Tuple(vec![rust_type_to_ts_type(err)]),
                 ),
             ])],
         ),
