@@ -34,6 +34,7 @@ pub fn get_type_of_type(generic_names: &[String], ty: &syn::Type) -> TokenStream
 }
 
 pub enum CategorizedFields<'a> {
+    Union,
     NamedFields(Vec<(&'a Ident, &'a Type)>),
     UnnamedFields(Vec<&'a Type>),
 }
@@ -44,7 +45,11 @@ pub fn field_set_to_named_or_unnamed<'a>(fields: &'a Fields) -> CategorizedField
         .map(|f| (&f.ident, &f.ty))
         .collect::<Vec<(&Option<Ident>, &Type)>>();
 
-    match fields.iter().all(|(ident, _)| ident.is_some()) {
+    if fields.is_empty() {
+        return CategorizedFields::Union;
+    }
+
+    match fields.iter().any(|(ident, _)| ident.is_some()) {
         true => CategorizedFields::NamedFields(
             fields
                 .into_iter()

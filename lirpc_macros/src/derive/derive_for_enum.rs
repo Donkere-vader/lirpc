@@ -87,6 +87,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
 
         let field_unpacking = match &cat_fields {
+            CategorizedFields::Union => {
+                quote! {}
+            }
             CategorizedFields::NamedFields(items) => {
                 let identifiers = items.iter().map(|(ident, _ty)| ident);
 
@@ -103,6 +106,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         };
 
         let field_serializations = match &cat_fields {
+            CategorizedFields::Union => {
+                vec![quote! {}]
+            }
             CategorizedFields::NamedFields(items) => items
                 .iter()
                 .map(|(ident, _ty)| {
@@ -142,6 +148,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
             let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
 
             let field_deserializations = match cat_fields {
+                CategorizedFields::Union => {
+                    quote! { }
+                }
                 CategorizedFields::NamedFields(items) => {
                     let per_field = items.iter().map(|(ident, ty)| {
                         quote! { #ident: {
@@ -185,6 +194,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
 
         let field_unpacking = match &cat_fields {
+            CategorizedFields::Union => {
+                quote! { }
+            }
             CategorizedFields::NamedFields(items) => {
                 let identifiers = items.iter().map(|(ident, _ty)| quote! { #ident });
 
@@ -201,6 +213,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         };
 
         let field_serializations = match &cat_fields {
+            CategorizedFields::Union => {
+                quote! { lirpc::reexports::serde_json::Value::Array(vec![]) }
+            }
             CategorizedFields::NamedFields(items) => {
                 let per_field = items
                     .iter()
@@ -253,6 +268,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         let cat_fields = field_set_to_named_or_unnamed(&variant.fields);
 
         let inner = match &cat_fields {
+            CategorizedFields::Union => {
+                quote! { let mut inner = Vec::<lirpc::reexports::serde_json::Value>::new(); }
+            }
             CategorizedFields::NamedFields(_) => quote! {
                 let mut inner = match inner {
                     lirpc::reexports::serde_json::Value::Object(o) => o,
@@ -268,6 +286,9 @@ pub fn derive_translatable_for_enum(item: ItemEnum) -> TokenStream {
         };
 
         let self_construction = match cat_fields {
+            CategorizedFields::Union => {
+                quote! { Self::#variant_ident }
+            }
             CategorizedFields::NamedFields(items) => {
                 let fields = items.iter()
                     .map(|(ident, ty)| quote! {
